@@ -562,8 +562,8 @@ struct ResponseStatus {
  * @endcode
  */
 struct ResponseStructContainer {
-	void *data;           ///< Pointer to response data (cast to appropriate struct type)
-	byte rssi;            ///< Received Signal Strength Indicator (dBm)
+	void *data = NULL;    ///< Pointer to response data (cast to appropriate struct type); NULL when the operation failed before it had any
+	byte rssi = 0;        ///< Received Signal Strength Indicator (dBm)
 	ResponseStatus status; ///< Operation status and error information
 	
 	/**
@@ -573,6 +573,7 @@ struct ResponseStructContainer {
 	 */
 	void close() {
 		free(this->data);
+		this->data = NULL;
 	}
 };
 
@@ -598,7 +599,7 @@ struct ResponseStructContainer {
  */
 struct ResponseContainer {
 	String data;          ///< Response data as String
-	byte rssi;            ///< Received Signal Strength Indicator (dBm)
+	byte rssi = 0;        ///< Received Signal Strength Indicator (dBm)
 	ResponseStatus status; ///< Operation status and error information
 };
 
