@@ -137,7 +137,10 @@ jobs:
         echo "📦 Testing library package validation..."
         cd ..  # Go back to library root
         
-        # Test package validation
+        # Test package validation. The folder must exist: given a path that
+        # does not, pio writes the archive to a file of that name and then
+        # stops on an assertion, because the name does not end in .tar.gz.
+        mkdir -p ./dist
         if pio pkg pack --output ./dist; then
           echo "✅ Library package validation successful"
           echo "📁 Package contents:"
