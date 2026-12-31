@@ -1,6 +1,6 @@
 ---
 verified_at: 2026-12-31
-verified_commit: fce9a062761df3e6366bd65b9ed608fcfdb06686
+verified_commit: 994172aa78cfba21c1d286ae007e0ae7acb0605a
 ---
 
 # Build, test, and what counts as evidence
@@ -27,10 +27,12 @@ The ESP32 and ESP8266 cores need their board-manager URLs (the "Install Arduino 
 | `build-test.yml` `arduino-compile-test` | the two `01_` sketches on `arduino:avr:uno`, `esp32:esp32:esp32`, `esp8266:esp8266:nodemcuv2` | push and pull request to `main`; called by `release.yml` |
 | `build-test.yml` `platformio-test` | `pio test -e native` | same |
 | `build-test.yml` `library-validation` | `arduino-lint`, strict, library-manager `update` | same |
+| `build-test.yml` `release-check` | `scripts/validate-library.sh --require-pio`: versions, changelog, and the contents of the npm and PlatformIO packages ([release.md](release.md)) | same |
 | `test-platformio.yml` | `library.json` validation and compilation for Uno, ESP32, ESP8266 under PlatformIO | push to `main` touching `library.json` or `LoRa_E220.*`; dispatch |
 | `documentation.yml` | checks the Docsify site and deploys `docs/` to GitHub Pages | push to `main` touching `docs/**` or any `.md`; pull requests build only |
 | `update-wiki.yml`, `wiki-integration.yml` | push pages to the repository wiki; generate wiki templates | push to `main` touching `docs/`, `README.md`, `examples/` |
-| `release.yml`, `platformio-publish.yml`, `arduino-submission.yml` | the release ([release.md](release.md)) | a `v*` tag; a published release; dispatch |
+| `release.yml`, `platformio-publish.yml`, `release-credentials.yml` | the release ([release.md](release.md)) | a `v*` tag starts `release.yml`, which calls the other two; each can be run by hand |
+| `arduino-submission.yml` | reports whether Arduino's registry lists the repository | dispatch; a published release |
 | `icm-check.yml` | the workspace files compile to the ICM standard | changes to the entry files or `.github/icm/`; weekly with `--strict` |
 
 CodeQL runs as GitHub's default setup, weekly, not from a workflow here.

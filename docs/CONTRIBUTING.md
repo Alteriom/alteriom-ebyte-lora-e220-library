@@ -5,7 +5,7 @@ Thank you for your interest in contributing to the Alteriom EByte LoRa E220 Seri
 ## 🤝 How to Contribute
 
 ### Reporting Issues
-- Use the [GitHub Issues](https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/issues) page
+- Use the [GitHub Issues](https://github.com/Alteriom/alteriom-ebyte-lora-e220-library/issues) page
 - Search existing issues before creating new ones
 - Provide detailed information including:
   - Hardware setup (board, connections)

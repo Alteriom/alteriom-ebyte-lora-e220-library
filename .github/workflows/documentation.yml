@@ -45,6 +45,9 @@ jobs:
           cp README.md docs/README.md
         fi
         
+        # The changelog lives at the root only: the site shows this copy
+        cp CHANGELOG.md docs/CHANGELOG.md
+        
         # Create .nojekyll for GitHub Pages
         touch docs/.nojekyll
         
@@ -139,8 +142,8 @@ jobs:
         echo "  ✅ Arduino-style code blocks"
         echo ""
         echo "🔗 Access Methods:"
-        echo "  📱 GitHub Pages: https://alteriom.github.io/EByte_LoRa_E220_Series_Library/"
-        echo "  📁 Repository: https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/tree/main/docs"
+        echo "  📱 GitHub Pages: https://alteriom.github.io/alteriom-ebyte-lora-e220-library/"
+        echo "  📁 Repository: https://github.com/Alteriom/alteriom-ebyte-lora-e220-library/tree/main/docs"
         echo ""
         echo "📊 Statistics:"
         echo "  📄 Pages: $(find docs -name "*.md" | wc -l)"

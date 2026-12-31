@@ -87,17 +87,17 @@ jobs:
         - [Examples](Examples) - Code examples and usage patterns
         - [Installation](Installation) - Installation guide for all platforms
         - [Complete Documentation](Complete-Documentation) - Full documentation
-        - [Deployment Guide](Deployment-Guide) - Deployment and configuration
+        - [Releasing](Releasing) - How a version is released
         - [Contributing](Contributing) - Development and contribution guidelines
         - [Changelog](Changelog) - Version history and changes
         
         ## Quick Links
         
-        - **Repository**: https://github.com/Alteriom/EByte_LoRa_E220_Series_Library
+        - **Repository**: https://github.com/Alteriom/alteriom-ebyte-lora-e220-library
         - **Arduino Library Manager**: Search "Alteriom_EByte_LoRa_E220"
         - **NPM Package**: npm install alteriom-ebyte-lora-e220
-        - **Issues**: https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/issues
-        - **Releases**: https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/releases
+        - **Issues**: https://github.com/Alteriom/alteriom-ebyte-lora-e220-library/issues
+        - **Releases**: https://github.com/Alteriom/alteriom-ebyte-lora-e220-library/releases
         
         ## About This Library
         
@@ -114,7 +114,7 @@ jobs:
         1. **Install the library**: See [Installation](Installation) guide
         2. **Check examples**: Browse [Examples](Examples) for your use case
         3. **API reference**: Refer to [API Reference](API-Reference) for detailed documentation
-        4. **Need help?**: Open an [issue](https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/issues)
+        4. **Need help?**: Open an [issue](https://github.com/Alteriom/alteriom-ebyte-lora-e220-library/issues)
         
         ## Hardware Support
         
@@ -136,9 +136,10 @@ jobs:
         
         # Copy other documentation files to wiki (overwrite existing)
         cp ../docs/original-documentation.md Complete-Documentation.md 2>/dev/null || echo "# Complete Documentation\n\nSee main repository for documentation." > Complete-Documentation.md
-        cp ../docs/DEPLOYMENT_GUIDE.md Deployment-Guide.md 2>/dev/null || echo "# Deployment Guide\n\nSee main repository for deployment information." > Deployment-Guide.md
+        cp ../docs/releasing.md Releasing.md 2>/dev/null || echo "# Releasing\n\nSee docs/releasing.md in the main repository." > Releasing.md
+        rm -f Deployment-Guide.md
         cp ../docs/CONTRIBUTING.md Contributing.md 2>/dev/null || echo "# Contributing\n\nSee main repository for contributing guidelines." > Contributing.md
-        cp ../docs/CHANGELOG.md Changelog.md 2>/dev/null || echo "# Changelog\n\nSee main repository for changelog." > Changelog.md
+        cp ../CHANGELOG.md Changelog.md 2>/dev/null || echo "# Changelog\n\nSee main repository for changelog." > Changelog.md
         
         # Create API Reference page
         cat > API-Reference.md << 'EOF'
@@ -339,7 +340,7 @@ jobs:
         
         ### Method 2: Manual Installation
         
-        1. Download the latest release from: https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/releases
+        1. Download the latest release from: https://github.com/Alteriom/alteriom-ebyte-lora-e220-library/releases
         2. Extract the ZIP file
         3. Copy the folder to your Arduino libraries directory:
            - **Windows**: `Documents\Arduino\libraries\`
@@ -461,7 +462,7 @@ jobs:
         
         ### Getting Help
         
-        - **GitHub Issues**: https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/issues
+        - **GitHub Issues**: https://github.com/Alteriom/alteriom-ebyte-lora-e220-library/issues
         - **Arduino Forum**: https://forum.arduino.cc/
         - **Documentation**: See other wiki pages and repository README
         EOF
@@ -511,10 +512,10 @@ jobs:
         echo ""
         echo "📋 Library Version: $VERSION"
         echo "🔗 Wiki URLs:"
-        echo "🏠 Home Page: https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/wiki/Home"
-        echo "📋 API Reference: https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/wiki/API-Reference"
-        echo "📚 Examples: https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/wiki/Examples"
-        echo "📥 Installation: https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/wiki/Installation"
+        echo "🏠 Home Page: https://github.com/Alteriom/alteriom-ebyte-lora-e220-library/wiki/Home"
+        echo "📋 API Reference: https://github.com/Alteriom/alteriom-ebyte-lora-e220-library/wiki/API-Reference"
+        echo "📚 Examples: https://github.com/Alteriom/alteriom-ebyte-lora-e220-library/wiki/Examples"
+        echo "📥 Installation: https://github.com/Alteriom/alteriom-ebyte-lora-e220-library/wiki/Installation"
         echo ""
         echo "🔄 Wiki is automatically updated when:"
         echo "   - Documentation files change (docs/**)"

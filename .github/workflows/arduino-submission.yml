@@ -10,12 +10,11 @@ on:
         type: boolean
   release:
     types: [published]
-  workflow_call:
 
 jobs:
   arduino-submission:
     runs-on: ubuntu-latest
-    if: github.event.inputs.submit_to_registry == true || github.event_name == 'release'
+    if: inputs.submit_to_registry || github.event_name == 'release'
     
     permissions:
       contents: read
@@ -34,7 +33,10 @@ jobs:
         REPO_URL="https://github.com/Alteriom/alteriom-ebyte-lora-e220-library"
         
         # Download repositories.txt and check if our repo is listed
-        if curl -s https://raw.githubusercontent.com/arduino/library-registry/main/repositories.txt | grep -q "$REPO_URL"; then
+        # The registry may still list the repository under the name it had
+        # before the rename (docs/releasing.md).
+        OLD_REPO_URL="https://github.com/Alteriom/EByte_LoRa_E220_Series_Library"
+        if curl -s https://raw.githubusercontent.com/arduino/library-registry/main/repositories.txt | grep -qixE "($REPO_URL|$OLD_REPO_URL)"; then
           echo "already_submitted=true" >> $GITHUB_OUTPUT
           echo "✅ Library is already in Arduino Library Registry"
           echo "🔄 Future releases will be automatically indexed by Arduino"

@@ -1,147 +1,26 @@
-# Arduino Library Manager Submission Guide
+# Arduino Library Manager
 
-## Current Submission Status
+## Where the library stands
 
-**✅ Our library is fully compliant with Arduino Library Manager requirements**
+The library is listed in Arduino Library Manager as `Alteriom_EByte_LoRa_E220`. Nothing in this repository publishes to it: Arduino's indexer reads the repository about once an hour and adds every new tag whose `library.properties` passes its checks. A release therefore reaches Library Manager by itself, an hour or two after the tag ([Releasing](releasing.md)).
 
-## Automated Submission Process
+For a tag to be accepted:
 
-### Via GitHub Actions
+- `library.properties` carries the version of the tag, and that version was never indexed before;
+- the library passes `arduino-lint` in Library Manager mode. The `library-validation` job of `build-test.yml` runs it on every pull request, so a problem shows before a tag does.
 
-Our repository includes automated Arduino Library Registry submission:
+## The registry still names the old repository
 
-1. **Manual Trigger**: Go to Actions → "Arduino Library Registry Submission" → Run workflow
-2. **Automatic on Release**: Submission check runs automatically with each release
-3. **Smart Detection**: Automatically detects if library is already submitted
+The registry file [`repositories.txt`](https://github.com/arduino/library-registry/blob/main/repositories.txt) lists this library under the name the repository had before it was renamed, `Alteriom/EByte_LoRa_E220_Series_Library`. GitHub redirects that address, so indexing may keep working, but the entry should be corrected:
 
-The workflow will:
-- ✅ Check if library is already in Arduino Library Registry
-- 📝 Provide submission instructions if not yet submitted
-- 📊 Monitor Arduino indexer status if already submitted
+1. Fork [arduino/library-registry](https://github.com/arduino/library-registry).
+2. In `repositories.txt`, replace `https://github.com/Alteriom/EByte_LoRa_E220_Series_Library` with `https://github.com/Alteriom/alteriom-ebyte-lora-e220-library`.
+3. Open a pull request. A bot checks it and merges it when the change is valid.
 
-### Manual Submission Process (If Automated Fails)
+## Checking a release
 
-Based on the official Arduino Library Registry process:
+- In the Arduino IDE: **Tools** → **Manage Libraries**, search `Alteriom_EByte_LoRa_E220`, and look at the versions offered.
+- With the CLI: `arduino-cli lib update-index && arduino-cli lib search Alteriom_EByte_LoRa_E220`.
+- The workflow "Arduino Library Registry Submission" (Actions, Run workflow) prints whether the registry lists the repository.
 
-1. **Fork the Arduino Library Registry**:
-   - Go to: https://github.com/arduino/library-registry
-   - Click "Fork" to create your own copy
-
-2. **Add Repository to List**:
-   - Edit the `repositories.txt` file in your fork
-   - Add this line: `https://github.com/Alteriom/EByte_LoRa_E220_Series_Library`
-   - Commit the change
-
-3. **Create Pull Request**:
-   - Create a pull request from your fork to `arduino/library-registry`
-   - Title: "Add Alteriom_EByte_LoRa_E220 library"
-   - Description: Brief explanation of the library
-
-4. **Monitor and Wait**:
-   - Arduino's automated checks will validate the library
-   - If compliant, the PR will be automatically merged
-   - If issues exist, the bot will comment with details
-
-## Library Compliance Status
-
-Our library meets all official Arduino Library Manager requirements:
-
-### ✅ Core Requirements
-- Valid `library.properties` file in repository root
-- Proper repository structure with examples
-- Arduino Library Specification compliance
-- No `.exe` files or development flags
-- No symlinks or malware
-- Git tags for releases
-- Hosted on major Git platform (GitHub)
-
-### ✅ Automated Validation
-- **Arduino Lint**: Runs on every commit with strict compliance
-- **Multi-platform Testing**: Arduino, ESP32, ESP8266, STM32, Pi Pico
-- **PlatformIO Compatibility**: Tested and validated
-- **Semantic Versioning**: Proper version management
-
-### ✅ Library Metadata
-```properties
-name=Alteriom_EByte_LoRa_E220
-version=1.1.5 (auto-updated)
-author=Renzo Mischianti <renzo.mischianti@gmail.com>
-maintainer=Alteriom <contact@alteriom.com>
-sentence=LoRa EBYTE E220 device library complete and tested
-paragraph=Enhanced Alteriom fork with CI/CD and modern package management
-category=Communication
-url=https://github.com/Alteriom/EByte_LoRa_E220_Series_Library
-architectures=*
-includes=Alteriom_EByte_LoRa_E220.h
-```
-
-## After Submission
-
-### Automatic Updates
-
-Once the library is in the Arduino Library Registry:
-
-- **Hourly Indexing**: Arduino checks for new releases every hour
-- **No Re-submission**: New versions are automatically detected
-- **Version Requirements**: Must increment version in `library.properties`
-
-### Monitoring Release Status
-
-Check Arduino indexer logs:
-```
-http://downloads.arduino.cc/libraries/logs/github.com/Alteriom/EByte_LoRa_E220_Series_Library/
-```
-
-Timeline for new releases:
-- **Release Created**: ✅ Immediate
-- **Arduino Indexer Check**: 🔄 Every hour
-- **Library Available**: 📦 Within 1-2 hours
-
-### User Installation
-
-**Arduino IDE**:
-1. Tools → Manage Libraries
-2. Search: "Alteriom_EByte_LoRa_E220"
-3. Click Install
-
-**Arduino CLI**:
-```bash
-arduino-cli lib install "Alteriom_EByte_LoRa_E220"
-```
-
-**PlatformIO**:
-```ini
-lib_deps = 
-    Alteriom/Alteriom_EByte_LoRa_E220@^1.1.0
-```
-
-## Troubleshooting
-
-### Common Issues
-
-1. **Library not appearing**: 
-   - Check indexer logs for errors
-   - Verify version was incremented
-   - Ensure git tag was created
-
-2. **Compliance errors**:
-   - Run Arduino Lint locally: `arduino-lint`
-   - Check our CI for passing tests
-   - Review library.properties format
-
-3. **Version conflicts**:
-   - Ensure version in library.properties is unique
-   - Must be higher than previous releases
-   - Follow semantic versioning
-
-### Getting Help
-
-- **GitHub Issues**: https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/issues
-- **Arduino Forum**: https://forum.arduino.cc/
-- **Arduino Library Registry**: https://github.com/arduino/library-registry/issues
-
-## Resources
-
-- **Arduino Library Specification**: https://arduino.github.io/arduino-cli/latest/library-specification/
-- **Arduino Lint Tool**: https://github.com/arduino/arduino-lint
-- **Library Registry FAQ**: https://github.com/arduino/library-registry/blob/main/FAQ.md
+If a tag does not appear after a few hours, the usual causes are a version in `library.properties` that differs from the tag, a version that was already indexed, or a lint error.

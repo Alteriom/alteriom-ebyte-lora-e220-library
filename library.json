@@ -26,5 +26,22 @@
   "license": "MIT",
   "frameworks": "arduino",
   "platforms": "*",
-  "headers": ["LoRa_E220.h", "EByte_LoRa_E220_library.h"]
+  "headers": ["LoRa_E220.h", "Alteriom_EByte_LoRa_E220.h", "EByte_LoRa_E220_library.h"],
+  "export": {
+    "include": [
+      "LoRa_E220.h",
+      "LoRa_E220.cpp",
+      "Alteriom_EByte_LoRa_E220.h",
+      "EByte_LoRa_E220_library.h",
+      "EByte_LoRa_E220.h",
+      "includes",
+      "examples",
+      "keywords.txt",
+      "library.properties",
+      "library.json",
+      "README.md",
+      "LICENSE.md",
+      "CHANGELOG.md"
+    ]
+  }
 }

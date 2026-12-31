@@ -34,7 +34,7 @@
   "homepage": "https://github.com/Alteriom/alteriom-ebyte-lora-e220-library",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Alteriom/alteriom-ebyte-lora-e220-library.git"
+    "url": "git+https://github.com/Alteriom/alteriom-ebyte-lora-e220-library.git"
   },
   "publishConfig": {
     "@alteriom:registry": "https://npm.pkg.github.com"
@@ -49,9 +49,8 @@
   "scripts": {
     "test": "echo 'No tests specified'",
     "build": "echo 'Arduino library - no build needed'",
-    "validate-library": "echo 'Library validation completed'",
-    "prepublishOnly": "npm run validate-library",
-    "postpublish": "echo 'Package published successfully to NPM!'"
+    "validate-library": "bash scripts/validate-library.sh",
+    "prepublishOnly": "npm run validate-library"
   },
   "engines": {
     "node": ">=14.0.0"
@@ -71,10 +70,11 @@
     "LoRa_E220.h",
     "LoRa_E220.cpp",
     "EByte_LoRa_E220_library.h",
+    "EByte_LoRa_E220.h",
     "Alteriom_EByte_LoRa_E220.h",
     "includes/",
     "examples/",
-    "docs/",
+    "CHANGELOG.md",
     "library.properties",
     "library.json",
     "keywords.txt",

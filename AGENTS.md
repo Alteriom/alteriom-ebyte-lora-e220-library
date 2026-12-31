@@ -1,6 +1,6 @@
 # AGENTS.md — alteriom-ebyte-lora-e220-library
 
-Alteriom's fork of Renzo Mischianti's Arduino library for EBYTE E220 LoRa modules (LLCC68 chip, UART, M0/M1/AUX pins): configuration, transparent, fixed and broadcast transmission, RSSI and Wake-on-Radio, on AVR, ESP32, ESP8266, STM32, SAMD and RP2040. Public, MIT. It ships as `Alteriom_EByte_LoRa_E220` to the PlatformIO registry and npm from a `v*` tag, with a GitHub release and a Docsify site on GitHub Pages; Arduino Library Manager is not listed yet. Humans start at `README.md`. This file is the entry for every agent: Claude Code reads it through `CLAUDE.md`, and Copilot is pointed here by `.github/copilot-instructions.md`.
+Alteriom's fork of Renzo Mischianti's Arduino library for EBYTE E220 LoRa modules (LLCC68 chip, UART, M0/M1/AUX pins): configuration, transparent, fixed and broadcast transmission, RSSI and Wake-on-Radio, on AVR, ESP32, ESP8266, STM32, SAMD and RP2040. Public, MIT. It ships as `Alteriom_EByte_LoRa_E220` to the PlatformIO registry and npm from a `v*` tag, with a GitHub release and a Docsify site on GitHub Pages; Arduino Library Manager indexes each tag by itself. Humans start at `README.md`. This file is the entry for every agent: Claude Code reads it through `CLAUDE.md`, and Copilot is pointed here by `.github/copilot-instructions.md`.
 
 ## Where things live
 
@@ -11,7 +11,7 @@ Alteriom's fork of Renzo Mischianti's Arduino library for EBYTE E220 LoRa module
 | `library.properties`, `library.json`, `package.json` | the Arduino, PlatformIO and npm manifests; the version is in all three and in `LoRa_E220.h` |
 | `examples/`, `test/` | one sketch per feature (`NN_name/NN_name.ino`); the native Unity tests (`pio test -e native`) |
 | `docs/` | the Docsify site published to GitHub Pages — indexed in [documents.md](.github/icm/_shared/documents.md) |
-| `scripts/`, `.github/workflows/` | version and validation scripts; CI, release, registry publishing, docs and wiki workflows, `icm-check.yml` |
+| `scripts/`, `.github/workflows/` | the version script and the release check; CI, release, registry publishing, docs and wiki workflows, `icm-check.yml` |
 | `resources/` | the EBYTE manuals and pictures. Never read it |
 | [`.github/icm/_shared/`](.github/icm/_shared/CONTEXT.md) | what every job below draws on, one file per question |
 | [`.github/icm/01-fix/`](.github/icm/01-fix/CLAUDE.md) | fix a defect in the library, an example or a workflow |

@@ -189,6 +189,6 @@ jobs:
         fi
         echo ""
         echo "📚 Documentation:"
-        echo "- PlatformIO Publishing Guide: docs/PLATFORMIO_PUBLISHING_GUIDE.md"
+        echo "- Releasing: docs/releasing.md"
         echo "- Library Registry: https://registry.platformio.org/"
         echo "================================"

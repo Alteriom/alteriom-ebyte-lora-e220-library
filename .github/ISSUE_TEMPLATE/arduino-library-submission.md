@@ -9,7 +9,7 @@ assignees: ''
 
 ## Library Submission Request
 
-**Repository URL:** https://github.com/Alteriom/EByte_LoRa_E220_Series_Library  
+**Repository URL:** https://github.com/Alteriom/alteriom-ebyte-lora-e220-library  
 **Release tag:** v1.0.0  
 **Library name:** Alteriom_EByte_LoRa_E220
 
@@ -49,7 +49,7 @@ This library is a fork of the excellent work by Renzo Mischianti (https://github
 
 ## Additional Information
 
-- **Homepage:** https://github.com/Alteriom/EByte_LoRa_E220_Series_Library
-- **Documentation:** https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/blob/main/README_ALTERIOM.md
-- **Issues:** https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/issues
+- **Homepage:** https://github.com/Alteriom/alteriom-ebyte-lora-e220-library
+- **Documentation:** https://github.com/Alteriom/alteriom-ebyte-lora-e220-library/blob/main/README_ALTERIOM.md
+- **Issues:** https://github.com/Alteriom/alteriom-ebyte-lora-e220-library/issues
 - **License:** MIT
