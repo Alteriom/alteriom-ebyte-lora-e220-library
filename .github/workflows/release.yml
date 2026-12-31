@@ -1,516 +1,235 @@
 name: Create Release
 
+# A person pushes a tag vX.Y.Z on a commit of main (docs/releasing.md). This
+# workflow then releases that commit everywhere, in this order:
+#
+#   tag ─┬─ tests (build-test.yml, with the release check) ─┬─ GitHub release ─┬─ npm
+#        └─ credentials (release-credentials.yml) ──────────┘                  ├─ PlatformIO registry
+#                                                                              └─ GitHub Packages
+#
+# Nothing is created before the tests, the release check and the credential
+# check pass. Every publishing job skips a registry that already holds the
+# version, so a run that failed half way is repaired with "Re-run failed jobs",
+# or by running this workflow by hand from the tag (Run workflow -> Use
+# workflow from -> Tags).
+#
+# npm trusted publishing is configured for this file name: renaming the file
+# or moving the npm job into another workflow breaks the npm publish.
+
 on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
 
 permissions:
-  contents: write
-  issues: write
-  pull-requests: write
+  contents: read
 
 jobs:
-  # Run tests first - reuse the build-test workflow
-  tests:
-    uses: ./.github/workflows/build-test.yml
-
-  release:
-    needs: [tests]
+  tag:
+    name: Read the tag
     runs-on: ubuntu-latest
-    
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+
     steps:
     - name: Checkout code
       uses: actions/checkout@v6
       with:
         fetch-depth: 0
-    
-    - name: Generate release notes
-      id: release_notes
+
+    - name: Check the tag
+      id: read
       run: |
-        # Extract version from tag
-        VERSION=${GITHUB_REF#refs/tags/v}
-        echo "VERSION=$VERSION" >> $GITHUB_OUTPUT
-        
-        # Generate release notes from CHANGELOG.md
-        if [ -f "docs/CHANGELOG.md" ]; then
-          # Extract current version section from changelog
-          NOTES=$(awk "/^## \[$VERSION\]/{flag=1; next} /^## \[/{flag=0} flag" docs/CHANGELOG.md || echo "Release $VERSION")
-        else
-          NOTES="Release $VERSION - Alteriom fork of EByte LoRa E220 Series Library with enhanced CI/CD"
+        if [ "$GITHUB_REF_TYPE" != "tag" ]; then
+          echo "::error::Run this workflow from a tag (Use workflow from -> Tags), not from $GITHUB_REF_NAME."
+          exit 1
         fi
-        
-        # Save notes to file for multiline content
-        echo "$NOTES" > release_notes.txt
-        echo "Generated release notes for version $VERSION"
-    
-    - name: Create Release
+        if ! echo "$GITHUB_REF_NAME" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+          echo "::error::Tag $GITHUB_REF_NAME is not of the form vX.Y.Z."
+          exit 1
+        fi
+        git fetch --quiet origin main
+        if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+          echo "::error::Tag $GITHUB_REF_NAME is on a commit that is not on main. A release is a commit of main."
+          exit 1
+        fi
+        echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+        echo "Releasing version ${GITHUB_REF_NAME#v} from commit $GITHUB_SHA"
+
+  # Compiles, native tests, arduino-lint and the release check: the manifests
+  # agree with the tag, the changelog has the version, the packages are complete.
+  tests:
+    needs: [tag]
+    uses: ./.github/workflows/build-test.yml
+
+  credentials:
+    needs: [tag]
+    uses: ./.github/workflows/release-credentials.yml
+    secrets: inherit
+
+  release:
+    name: GitHub release
+    needs: [tag, tests, credentials]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v6
+
+    - name: Release notes from CHANGELOG.md
+      env:
+        VERSION: ${{ needs.tag.outputs.version }}
+      run: |
+        awk -v v="$VERSION" 'index($0, "## [" v "]") == 1 {flag=1; next} /^## \[/ {flag=0} flag' CHANGELOG.md > release_notes.md
+        if ! grep -q '[^[:space:]]' release_notes.md; then
+          echo "::error::CHANGELOG.md has no entries under '## [$VERSION]'."
+          exit 1
+        fi
+        cat >> release_notes.md << EOF
+
+        ## Install
+
+        - **PlatformIO**: \`lib_deps = alteriom/Alteriom_EByte_LoRa_E220@^$VERSION\`
+        - **PlatformIO, from this tag**: \`lib_deps = https://github.com/${{ github.repository }}.git#v$VERSION\`
+        - **npm**: \`npm install alteriom-ebyte-lora-e220@$VERSION\`
+        - **Arduino IDE**: download the source archive below and use Sketch, Include Library, Add .ZIP Library
+        EOF
+        cat release_notes.md
+
+    - name: Create or update the release
       uses: softprops/action-gh-release@v2
       with:
         tag_name: ${{ github.ref_name }}
-        name: "Alteriom EByte LoRa E220 v${{ steps.release_notes.outputs.VERSION }}"
-        body_path: release_notes.txt
+        name: "Alteriom EByte LoRa E220 v${{ needs.tag.outputs.version }}"
+        body_path: release_notes.md
         draft: false
         prerelease: false
-        generate_release_notes: true
         files: |
           library.properties
           library.json
-          docs/CHANGELOG.md
-          docs/DEPLOYMENT_GUIDE.md
-          docs/README.md
+          CHANGELOG.md
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-    
-    - name: Validate Library Package
-      run: |
-        echo "🔍 Final validation before Arduino Library Manager submission..."
-        ./scripts/validate-library.sh
 
-  # Publish to NPM
+  # npm: the unscoped package alteriom-ebyte-lora-e220
   npm-publish:
-    needs: [tests, release]
+    name: npm
+    needs: [tag, release]
     runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/v')
-    
+    permissions:
+      contents: read
+      id-token: write  # npm trusted publishing (OIDC) and provenance
+
     steps:
     - name: Checkout code
       uses: actions/checkout@v6
-    
-    - name: Setup Node.js for NPM
+
+    - name: Setup Node.js
       uses: actions/setup-node@v6
       with:
-        node-version: '18'
-        registry-url: 'https://registry.npmjs.org'
-    
-    - name: Install dependencies
-      run: npm install --ignore-scripts
-    
-    - name: Create NPM package (unscoped)
-      run: |
-        # Create a temporary package.json for NPM (unscoped)
-        cp package.json package.json.github.bak
-        sed 's/"@alteriom\/alteriom-ebyte-lora-e220"/"alteriom-ebyte-lora-e220"/' package.json > package.json.npm
-        cp package.json.npm package.json
-    
-    - name: Validate NPM package.json
-      run: |
-        echo "📦 Validating NPM package configuration..."
-        npm run validate-library || echo "Library validation completed"
-        
-        # Check if package name is available (for first-time publishing)
-        echo "🔍 Checking NPM package availability..."
-        if npm view alteriom-ebyte-lora-e220 version 2>/dev/null; then
-          echo "✅ Package exists - this will be an update"
-        else
-          echo "🆕 Package doesn't exist - this will be first publication"
-        fi
-    
-    - name: Publish to NPM
-      run: |
-        echo "📦 Publishing to NPM..."
-        npm publish --access public
-      env:
-        NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-    
-    - name: Restore GitHub package.json
-      run: |
-        cp package.json.github.bak package.json
-    
-    - name: NPM Publication Success
-      run: |
-        VERSION=${GITHUB_REF#refs/tags/v}
-        echo "================================"
-        echo "🎉 NPM Publication Successful!"
-        echo "================================"
-        echo ""
-        echo "📦 Package: alteriom-ebyte-lora-e220@$VERSION"
-        echo "🔗 NPM URL: https://www.npmjs.com/package/alteriom-ebyte-lora-e220"
-        echo "📥 Install: npm install alteriom-ebyte-lora-e220"
-        echo ""
-        echo "� Documentation:"
-        echo "   - Arduino examples: examples/"
-        echo "   - PlatformIO: platformio.ini"
-        echo "================================"
+        node-version: '24'  # npm 11: trusted publishing needs npm 11.5.1 or later
 
-  # Publish to GitHub Packages
+    - name: Publish to npm
+      env:
+        VERSION: ${{ needs.tag.outputs.version }}
+        NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+      run: |
+        echo "npm $(npm --version), node $(node --version)"
+
+        # package.json carries the scoped name GitHub Packages needs; the
+        # package on npmjs.com is unscoped.
+        sed -i 's/"@alteriom\/alteriom-ebyte-lora-e220"/"alteriom-ebyte-lora-e220"/' package.json
+
+        if [ "$(npm view "alteriom-ebyte-lora-e220@$VERSION" version --registry https://registry.npmjs.org 2>/dev/null)" = "$VERSION" ]; then
+          echo "::notice::npm already has alteriom-ebyte-lora-e220@$VERSION: nothing to publish."
+          exit 0
+        fi
+
+        # With a trusted publisher configured on npmjs.com, npm signs in with
+        # the workflow's identity and needs no secret. A token in NPM_TOKEN is
+        # the fallback.
+        if [ -n "$NPM_TOKEN" ]; then
+          npm config set "//registry.npmjs.org/:_authToken=$NPM_TOKEN"
+        fi
+        npm publish --access public --registry https://registry.npmjs.org
+
+        {
+          echo "### npm"
+          echo ""
+          echo "Published \`alteriom-ebyte-lora-e220@$VERSION\`: https://www.npmjs.com/package/alteriom-ebyte-lora-e220"
+        } >> "$GITHUB_STEP_SUMMARY"
+
+  # PlatformIO registry: Alteriom/Alteriom_EByte_LoRa_E220
+  platformio-publish:
+    name: PlatformIO registry
+    needs: [tag, release]
+    uses: ./.github/workflows/platformio-publish.yml
+    secrets: inherit
+
+  # GitHub Packages: the scoped package @alteriom/alteriom-ebyte-lora-e220
   github-packages-publish:
-    needs: [tests, release]
+    name: GitHub Packages
+    needs: [tag, release]
     runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/v')
-    continue-on-error: true  # Don't fail the release if GitHub Packages fails
-    
+    continue-on-error: true  # a second copy of the npm package: its failure does not fail the release
     permissions:
       contents: read
       packages: write
-    
+
     steps:
     - name: Checkout code
       uses: actions/checkout@v6
-    
+
     - name: Setup Node.js for GitHub Packages
       uses: actions/setup-node@v6
       with:
-        node-version: '18'
+        node-version: '24'
         registry-url: 'https://npm.pkg.github.com'
         scope: '@alteriom'
-    
-    - name: Install dependencies
-      run: npm install --ignore-scripts
-    
-    - name: Validate GitHub Package configuration
-      run: |
-        echo "📦 Validating GitHub Package configuration..."
-        echo "Package name: $(grep '"name"' package.json | cut -d'"' -f4)"
-        echo "Registry: https://npm.pkg.github.com"
-        echo "Scope: @alteriom"
-        
-        # Check if package exists
-        echo "� Checking GitHub Package availability..."
-        if npm view @alteriom/alteriom-ebyte-lora-e220 version 2>/dev/null; then
-          echo "✅ Package exists - this will be an update"
-        else
-          echo "🆕 Package doesn't exist - this will be first publication"
-        fi
-    
+
     - name: Publish to GitHub Packages
-      run: |
-        echo "📦 Publishing to GitHub Packages..."
-        if npm publish; then
-          echo "✅ Successfully published to GitHub Packages"
-        else
-          echo "⚠️  GitHub Packages publishing failed. This might be due to:"
-          echo "   1. Organization package permissions not enabled"
-          echo "   2. Package name already exists"
-          echo "   3. Authentication issues"
-          echo ""
-          echo "🔧 To enable GitHub Packages for the organization:"
-          echo "   1. Go to Organization Settings → Package management"
-          echo "   2. Enable 'Allow members to publish packages'"
-          echo "   3. Or publish under personal account instead"
-          echo ""
-          echo "📦 NPM package is still available: npm install alteriom-ebyte-lora-e220"
-          exit 1
-        fi
       env:
+        VERSION: ${{ needs.tag.outputs.version }}
         NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-    
-    - name: GitHub Packages Publication Success
       run: |
-        VERSION=${GITHUB_REF#refs/tags/v}
-        echo "================================"
-        echo "🎉 GitHub Packages Publication Successful!"
-        echo "================================"
-        echo ""
-        echo "📦 Package: @alteriom/alteriom-ebyte-lora-e220@$VERSION"
-        echo "🔗 GitHub URL: https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/packages"
-        echo "📥 Install: npm install @alteriom/alteriom-ebyte-lora-e220"
-        echo ""
-        echo "🔧 Installation requires .npmrc configuration:"
-        echo "   echo '@alteriom:registry=https://npm.pkg.github.com' >> .npmrc"
-        echo ""
-        echo "💡 Note: GitHub Packages require authentication for installation"
-        echo "================================"
-
-  # Publish documentation to GitHub Wiki
-  wiki-publish:
-    needs: [tests, release]
-    runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/v')
-    continue-on-error: true  # Don't fail the release if wiki update fails
-    
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v6
-      with:
-        fetch-depth: 0
-    
-    - name: Check if Wiki exists and create initial page if needed
-      run: |
-        VERSION=${GITHUB_REF#refs/tags/v}
-        echo "📚 Setting up GitHub Wiki for version $VERSION..."
-        
-        # Try to clone the wiki repository
-        if git clone https://github.com/${{ github.repository }}.wiki.git wiki 2>/dev/null; then
-          echo "✅ Wiki repository exists"
-        else
-          echo "📝 Wiki doesn't exist yet. Creating it..."
-          # Create a temporary wiki directory and initialize it
-          mkdir -p wiki
-          cd wiki
-          git init
-          git remote add origin https://github.com/${{ github.repository }}.wiki.git
-          
-          # Create initial Home page to initialize the wiki
-          cat > Home.md << 'EOF'
-        # Alteriom EByte LoRa E220 Series Library Wiki
-        
-        Welcome to the official wiki for the Alteriom EByte LoRa E220 Series Library!
-        
-        This wiki is automatically updated with each release.
-        
-        ## Quick Links
-        
-        - [Installation Guide](Installation)
-        - [API Reference](API-Reference) 
-        - [Examples](Examples)
-        - [Complete Documentation](Complete-Documentation)
-        - [Contributing Guidelines](Contributing)
-        - [Changelog](Changelog)
-        
-        ## Getting Started
-        
-        The Alteriom EByte LoRa E220 Series Library provides support for EByte LoRa E220 LLCC68 devices with 5-10km range communication.
-        
-        ### Quick Installation
-        
-        **Arduino IDE:**
-        1. Tools → Manage Libraries
-        2. Search: "Alteriom_EByte_LoRa_E220"
-        3. Install
-        
-        **PlatformIO:**
-        ```ini
-        lib_deps = Alteriom/Alteriom_EByte_LoRa_E220@^1.1.0
-        ```
-        
-        ## Features
-        
-        - Long Range Communication (5-10km)
-        - Multi-Platform Support (Arduino, ESP32, ESP8266, STM32, Pi Pico)
-        - Wake-on-Radio (WOR) support
-        - Multiple messaging modes
-        - Comprehensive examples
-        - Automated CI/CD
-        EOF
-          
-          git config user.name "GitHub Action"
-          git config user.email "action@github.com"
-          git add Home.md
-          git commit -m "Initialize wiki with home page"
-          
-          # Push to create the wiki
-          git push -u origin master || {
-            echo "⚠️  Could not create wiki automatically. Wiki needs to be manually created first."
-            echo "   Please go to https://github.com/${{ github.repository }}/wiki and create a page manually."
-            cd ..
-            exit 0
-          }
-          cd ..
-          echo "✅ Wiki initialized successfully"
-        fi
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-    
-    - name: Update Wiki Pages
-      run: |
-        VERSION=${GITHUB_REF#refs/tags/v}
-        echo "📚 Updating GitHub Wiki for version $VERSION..."
-        
-        # Ensure we're in the wiki directory
-        cd wiki || exit 0
-        
-        # Configure git
-        git config user.name "GitHub Action"
-        git config user.email "action@github.com"
-        
-        # Copy documentation files to wiki (overwrite existing)
-        cp ../docs/README.md Home.md 2>/dev/null || cp ../README.md Home.md
-        cp ../docs/original-documentation.md Complete-Documentation.md 2>/dev/null || echo "# Complete Documentation\n\nSee main repository for documentation." > Complete-Documentation.md
-        cp ../docs/DEPLOYMENT_GUIDE.md Deployment-Guide.md 2>/dev/null || echo "# Deployment Guide\n\nSee main repository for deployment information." > Deployment-Guide.md
-        cp ../docs/CONTRIBUTING.md Contributing.md 2>/dev/null || echo "# Contributing\n\nSee main repository for contributing guidelines." > Contributing.md
-        cp ../docs/CHANGELOG.md Changelog.md 2>/dev/null || echo "# Changelog\n\nSee main repository for changelog." > Changelog.md
-        
-        # Create API Reference page
-        cat > API-Reference.md << 'EOF'
-        # API Reference
-        
-        This page contains the complete API reference for the Alteriom EByte LoRa E220 Library.
-        
-        ## Core Classes
-        
-        ### LoRa_E220
-        
-        The main class for interacting with EByte LoRa E220 devices.
-        
-        #### Constructors
-        
-        ```cpp
-        LoRa_E220(byte txE220pin, byte rxE220pin, UART_BPS_RATE bpsRate = UART_BPS_RATE_9600);
-        LoRa_E220(byte txE220pin, byte rxE220pin, byte auxPin, UART_BPS_RATE bpsRate = UART_BPS_RATE_9600);
-        LoRa_E220(byte txE220pin, byte rxE220pin, byte auxPin, byte m0Pin, byte m1Pin, UART_BPS_RATE bpsRate = UART_BPS_RATE_9600);
-        ```
-        
-        #### Methods
-        
-        - `begin()` - Initialize the device
-        - `getConfiguration()` - Get current device configuration
-        - `setConfiguration()` - Set device configuration
-        - `sendMessage()` - Send a message
-        - `receiveMessage()` - Receive a message
-        - `sendFixedMessage()` - Send message to specific address
-        - `sendBroadcastMessage()` - Send broadcast message
-        
-        For complete documentation, see [Complete Documentation](Complete-Documentation).
-        EOF
-        
-        # Create Examples page
-        cat > Examples.md << 'EOF'
-        # Examples
-        
-        This page contains links and descriptions of all available examples.
-        
-        ## Basic Examples
-        
-        - **[01_getConfiguration](https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/tree/main/examples/01_getConfiguration)** - Read device configuration
-        - **[01_setConfiguration](https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/tree/main/examples/01_setConfiguration)** - Configure device parameters
-        - **[02_sendTransparentTransmission](https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/tree/main/examples/02_sendTransparentTransmission)** - Simple message sending
-        
-        ## Advanced Examples
-        
-        - **[04_sendFixedTransmission](https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/tree/main/examples/04_sendFixedTransmission)** - Targeted message delivery
-        - **[05_sendFixedTransmissionStructure](https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/tree/main/examples/05_sendFixedTransmissionStructure)** - Send structured data
-        - **[06_sendWORMessage](https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/tree/main/examples/06_sendWORMessage)** - Wake-on-Radio messaging
-        - **[07_receiveMessages](https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/tree/main/examples/07_receiveMessages)** - Message reception handling
-        
-        ## Platform-Specific Examples
-        
-        Each example includes platform-specific configurations for:
-        - Arduino UNO/Nano
-        - ESP32
-        - ESP8266
-        - STM32
-        - Raspberry Pi Pico
-        
-        For the complete code and wiring diagrams, visit the [examples directory](https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/tree/main/examples).
-        EOF
-        
-        # Create Installation Guide
-        cat > Installation.md << 'EOF'
-        # Installation Guide
-        
-        ## Arduino Library Manager
-        
-        1. Open Arduino IDE
-        2. Go to **Tools** → **Manage Libraries**
-        3. Search for "**Alteriom_EByte_LoRa_E220**"
-        4. Click **Install**
-        
-        ## PlatformIO
-        
-        Add to your `platformio.ini`:
-        ```ini
-        lib_deps = 
-            Alteriom/Alteriom_EByte_LoRa_E220@^1.1.0
-        ```
-        
-        ## NPM Package
-        
-        For MCP server integration:
-        ```bash
-        npm install alteriom-ebyte-lora-e220
-        ```
-        
-        ## Manual Installation
-        
-        1. Download the latest release from [GitHub Releases](https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/releases)
-        2. Extract to your Arduino libraries folder
-        3. Restart Arduino IDE
-        
-        ## Supported Platforms
-        
-        - Arduino UNO/Nano/Mega
-        - ESP32 (all variants)
-        - ESP8266 (NodeMCU, Wemos D1, etc.)
-        - STM32 (Blue Pill, Nucleo, etc.)
-        - Raspberry Pi Pico
-        - SAMD21/SAMD51 (Arduino MKR, Adafruit Feather)
-        EOF
-    
-    - name: Commit and Push Wiki Changes
-      run: |
-        cd wiki || exit 0
-        
-        # Check if we have any changes
-        if git diff --quiet && git diff --cached --quiet; then
-          echo "No changes to commit to wiki"
+        if [ "$(npm view "@alteriom/alteriom-ebyte-lora-e220@$VERSION" version 2>/dev/null)" = "$VERSION" ]; then
+          echo "::notice::GitHub Packages already has @alteriom/alteriom-ebyte-lora-e220@$VERSION: nothing to publish."
           exit 0
         fi
-        
-        git add .
-        git commit -m "Update documentation for release ${GITHUB_REF#refs/tags/v}" || {
-          echo "Nothing to commit"
-          exit 0
-        }
-        
-        # Push changes
-        git push || {
-          echo "⚠️  Could not push to wiki. This may be the first time or wiki doesn't exist."
-          echo "   Please create the wiki manually at: https://github.com/${{ github.repository }}/wiki"
-          exit 0
-        }
-        
-        echo "✅ Wiki updated successfully!"
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-    
-    - name: Wiki Publication Success
-      run: |
-        VERSION=${GITHUB_REF#refs/tags/v}
-        echo "================================"
-        echo "📚 Wiki Publication Successful!"
-        echo "================================"
-        echo ""
-        echo "📖 Wiki URL: https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/wiki"
-        echo "🏠 Home Page: https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/wiki/Home"
-        echo "📋 API Reference: https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/wiki/API-Reference"
-        echo "📚 Examples: https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/wiki/Examples"
-        echo ""
-        echo "📝 Updated pages:"
-        echo "   - Home (from docs/README.md)"
-        echo "   - Complete Documentation (from docs/original-documentation.md)"
-        echo "   - API Reference (generated)"
-        echo "   - Examples (generated)"
-        echo "   - Installation Guide (generated)"
-        echo "   - Contributing Guidelines (from docs/CONTRIBUTING.md)"
-        echo "   - Changelog (from docs/CHANGELOG.md)"
-        echo "================================"
+        npm publish
+        {
+          echo "### GitHub Packages"
+          echo ""
+          echo "Published \`@alteriom/alteriom-ebyte-lora-e220@$VERSION\`."
+        } >> "$GITHUB_STEP_SUMMARY"
 
-  submission-instructions:
-    needs: [release, npm-publish, github-packages-publish]
+  summary:
+    name: Where the release stands
+    needs: [tag, tests, credentials, release, npm-publish, platformio-publish, github-packages-publish]
+    if: always()
     runs-on: ubuntu-latest
-    if: always() && needs.release.result == 'success'
-    
-    steps:
-    - name: Arduino Library Manager Submission Instructions
-      run: |
-        VERSION=${GITHUB_REF#refs/tags/v}
-        echo "================================"
-        echo "🚀 Arduino Library Manager Submission"
-        echo "================================"
-        echo ""
-        echo "✅ Release $VERSION has been created successfully!"
-        echo ""
-        echo "📋 Automated submission check will run separately"
-        echo "🔄 Check Arduino submission workflow for status"
-        echo ""
-        echo "💡 Manual submission (if needed):"
-        echo "1. Go to: https://github.com/arduino/library-registry"
-        echo "2. Fork the repository"
-        echo "3. Add to repositories.txt: https://github.com/Alteriom/EByte_LoRa_E220_Series_Library"
-        echo "4. Create pull request"
-        echo ""
-        echo "� Monitor Arduino indexer logs:"
-        echo "   http://downloads.arduino.cc/libraries/logs/github.com/Alteriom/EByte_LoRa_E220_Series_Library/"
-        echo ""
-        echo "💡 Additional Resources:"
-        echo "   - GitHub Release: https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/releases/tag/${{ github.ref_name }}"
-        echo "   - NPM Package: https://www.npmjs.com/package/alteriom-ebyte-lora-e220"
-        echo "   - Documentation: https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/blob/main/README.md"
-        echo "================================"
 
-  # Trigger Arduino submission workflow
-  arduino-submission:
-    needs: [release]
-    if: needs.release.result == 'success'
-    uses: ./.github/workflows/arduino-submission.yml
+    steps:
+    - name: Write the summary
+      env:
+        VERSION: ${{ needs.tag.outputs.version }}
+      run: |
+        {
+          echo "## Release ${VERSION:-of $GITHUB_REF_NAME}"
+          echo ""
+          echo "| Step | Result |"
+          echo "|---|---|"
+          echo "| Tests and release check | ${{ needs.tests.result }} |"
+          echo "| Registry credentials | ${{ needs.credentials.result }} |"
+          echo "| GitHub release | ${{ needs.release.result }} |"
+          echo "| npm (alteriom-ebyte-lora-e220) | ${{ needs.npm-publish.result }} |"
+          echo "| PlatformIO registry (Alteriom/Alteriom_EByte_LoRa_E220) | ${{ needs.platformio-publish.result }} |"
+          echo "| GitHub Packages (@alteriom/alteriom-ebyte-lora-e220) | ${{ needs.github-packages-publish.result }} |"
+          echo ""
+          echo "A failed step is repaired with \"Re-run failed jobs\" once its cause is fixed: a registry that already holds the version is skipped. See docs/releasing.md, \"When a release run fails\"."
+          echo ""
+          echo "The wiki and the documentation site follow \`main\`, not the tag: update-wiki.yml and documentation.yml publish them when the documents change."
+        } >> "$GITHUB_STEP_SUMMARY"

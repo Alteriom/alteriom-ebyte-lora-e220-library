@@ -6,8 +6,8 @@ This guide explains how to integrate the GitHub Wiki with our modern documentati
 
 The GitHub Wiki serves as a **community-driven supplement** to our main documentation:
 
-- **Primary Documentation**: [Modern Docsify Site](https://alteriom.github.io/EByte_LoRa_E220_Series_Library/)
-- **Community Wiki**: [GitHub Wiki](https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/wiki)
+- **Primary Documentation**: [Modern Docsify Site](https://alteriom.github.io/alteriom-ebyte-lora-e220-library/)
+- **Community Wiki**: [GitHub Wiki](https://github.com/Alteriom/alteriom-ebyte-lora-e220-library/wiki)
 
 ## 📋 Recommended Wiki Structure
 
@@ -18,7 +18,7 @@ Create a wiki home page that redirects users to the modern documentation:
 ```markdown
 # Welcome to the Alteriom EByte LoRa E220 Wiki! 🚀
 
-## 📚 **[VISIT OUR MODERN DOCUMENTATION →](https://alteriom.github.io/EByte_LoRa_E220_Series_Library/)**
+## 📚 **[VISIT OUR MODERN DOCUMENTATION →](https://alteriom.github.io/alteriom-ebyte-lora-e220-library/)**
 
 **Our main documentation features:**
 - 📱 Mobile-friendly responsive design
@@ -44,11 +44,11 @@ This wiki contains community-driven content that supplements our main documentat
 
 | Resource | Link |
 |----------|------|
-| 🏠 **Main Docs** | [📚 Live Documentation](https://alteriom.github.io/EByte_LoRa_E220_Series_Library/) |
-| ⚡ **Quick Start** | [🚀 5-Minute Setup](https://alteriom.github.io/EByte_LoRa_E220_Series_Library/quickstart) |
-| 📖 **API Reference** | [🔧 Complete API](https://alteriom.github.io/EByte_LoRa_E220_Series_Library/api-reference) |
-| 💻 **Examples** | [📋 Arduino Code](https://alteriom.github.io/EByte_LoRa_E220_Series_Library/examples) |
-| ⚙️ **Configuration** | [🔧 Device Setup](https://alteriom.github.io/EByte_LoRa_E220_Series_Library/configuration) |
+| 🏠 **Main Docs** | [📚 Live Documentation](https://alteriom.github.io/alteriom-ebyte-lora-e220-library/) |
+| ⚡ **Quick Start** | [🚀 5-Minute Setup](https://alteriom.github.io/alteriom-ebyte-lora-e220-library/quickstart) |
+| 📖 **API Reference** | [🔧 Complete API](https://alteriom.github.io/alteriom-ebyte-lora-e220-library/api-reference) |
+| 💻 **Examples** | [📋 Arduino Code](https://alteriom.github.io/alteriom-ebyte-lora-e220-library/examples) |
+| ⚙️ **Configuration** | [🔧 Device Setup](https://alteriom.github.io/alteriom-ebyte-lora-e220-library/configuration) |
 
 ---
 
@@ -61,9 +61,9 @@ This wiki contains community-driven content that supplements our main documentat
 
 ## 📞 Need Help?
 
-- **📚 Check main docs**: [alteriom.github.io/EByte_LoRa_E220_Series_Library/](https://alteriom.github.io/EByte_LoRa_E220_Series_Library/)
-- **🐛 Report issues**: [GitHub Issues](https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/issues)
-- **💬 Community discussions**: [GitHub Discussions](https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/discussions)
+- **📚 Check main docs**: [alteriom.github.io/alteriom-ebyte-lora-e220-library/](https://alteriom.github.io/alteriom-ebyte-lora-e220-library/)
+- **🐛 Report issues**: [GitHub Issues](https://github.com/Alteriom/alteriom-ebyte-lora-e220-library/issues)
+- **💬 Community discussions**: [GitHub Discussions](https://github.com/Alteriom/alteriom-ebyte-lora-e220-library/discussions)
 ```
 
 ### Community Guides Page
@@ -106,7 +106,7 @@ User-contributed guides and tutorials that supplement the official documentation
 Brief description of what this guide covers.
 
 ## Prerequisites
-- Link to [official setup guide](https://alteriom.github.io/EByte_LoRa_E220_Series_Library/quickstart)
+- Link to [official setup guide](https://alteriom.github.io/alteriom-ebyte-lora-e220-library/quickstart)
 - Required hardware/software
 
 ## Step-by-Step Instructions
@@ -116,13 +116,13 @@ Detailed instructions with code examples.
 Common issues specific to this guide.
 
 ## Related Documentation
-- [Official API Reference](https://alteriom.github.io/EByte_LoRa_E220_Series_Library/api-reference)
+- [Official API Reference](https://alteriom.github.io/alteriom-ebyte-lora-e220-library/api-reference)
 - Other relevant wiki pages
 ```
 
 ## 📚 Official Documentation
 
-For complete documentation, visit: [📚 Modern Documentation Site](https://alteriom.github.io/EByte_LoRa_E220_Series_Library/)
+For complete documentation, visit: [📚 Modern Documentation Site](https://alteriom.github.io/alteriom-ebyte-lora-e220-library/)
 ```
 
 ## 🚀 Implementation Steps
@@ -142,7 +142,7 @@ Create these pages in your GitHub Wiki:
 Configure the wiki sidebar to include:
 
 ```markdown
-**[📚 Main Documentation](https://alteriom.github.io/EByte_LoRa_E220_Series_Library/)**
+**[📚 Main Documentation](https://alteriom.github.io/alteriom-ebyte-lora-e220-library/)**
 
 **Community Wiki:**
 - [🏠 Wiki Home](Home)
@@ -152,9 +152,9 @@ Configure the wiki sidebar to include:
 - [🌍 Regional Setup](Regional-Setup)
 
 **Quick Links:**
-- [⚡ Quick Start](https://alteriom.github.io/EByte_LoRa_E220_Series_Library/quickstart)
-- [📖 API Reference](https://alteriom.github.io/EByte_LoRa_E220_Series_Library/api-reference)
-- [💻 Examples](https://alteriom.github.io/EByte_LoRa_E220_Series_Library/examples)
+- [⚡ Quick Start](https://alteriom.github.io/alteriom-ebyte-lora-e220-library/quickstart)
+- [📖 API Reference](https://alteriom.github.io/alteriom-ebyte-lora-e220-library/api-reference)
+- [💻 Examples](https://alteriom.github.io/alteriom-ebyte-lora-e220-library/examples)
 ```
 
 ### 3. Cross-Link Integration

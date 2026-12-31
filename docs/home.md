@@ -1,7 +1,7 @@
 # Alteriom EByte LoRa E220 Series Library
 
-[![Build Status](https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/actions/workflows/build-test.yml/badge.svg)](https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/actions/workflows/build-test.yml)
-[![Documentation](https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/actions/workflows/documentation.yml/badge.svg)](https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/actions/workflows/documentation.yml)
+[![Build Status](https://github.com/Alteriom/alteriom-ebyte-lora-e220-library/actions/workflows/build-test.yml/badge.svg)](https://github.com/Alteriom/alteriom-ebyte-lora-e220-library/actions/workflows/build-test.yml)
+[![Documentation](https://github.com/Alteriom/alteriom-ebyte-lora-e220-library/actions/workflows/documentation.yml/badge.svg)](https://github.com/Alteriom/alteriom-ebyte-lora-e220-library/actions/workflows/documentation.yml)
 [![Arduino Library Manager](https://img.shields.io/badge/Arduino_Library_Manager-Compatible-blue)](https://www.arduino.cc/reference/en/libraries/)
 [![PlatformIO](https://img.shields.io/badge/PlatformIO-Compatible-orange)](https://platformio.org/lib/show/15400/Alteriom_EByte_LoRa_E220)
 [![NPM](https://img.shields.io/npm/v/alteriom-ebyte-lora-e220)](https://www.npmjs.com/package/alteriom-ebyte-lora-e220)
@@ -41,7 +41,7 @@ Tools → Manage Libraries → Search "Alteriom_EByte_LoRa_E220"
 **PlatformIO:**
 
 ```ini
-lib_deps = Alteriom/Alteriom_EByte_LoRa_E220@^1.1.6
+lib_deps = Alteriom/Alteriom_EByte_LoRa_E220@^1.1.7
 ```
 
 ### Basic Wiring
@@ -73,6 +73,6 @@ void loop() {
 
 ## Full Documentation
 
-**[👉 View Complete Documentation](https://alteriom.github.io/EByte_LoRa_E220_Series_Library/)**
+**[👉 View Complete Documentation](https://alteriom.github.io/alteriom-ebyte-lora-e220-library/)**
 
 *Build amazing LoRa projects with confidence!*

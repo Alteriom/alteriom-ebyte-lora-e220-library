@@ -26,6 +26,7 @@
 - **💻 Development**
   - [Contributing](CONTRIBUTING.md)
   - [Building](building.md)
+  - [Releasing](releasing.md)
 
 - **📄 Resources**
   - [Changelog](CHANGELOG.md)

@@ -2,56 +2,71 @@
 
 ## Prerequisites
 
-- Arduino IDE 1.8.0 or newer (recommended 2.0+)
-- Compatible microcontroller (Arduino, ESP32, ESP8266, STM32, Raspberry Pi Pico)
-- EByte LoRa E220 module
+- A supported board: Arduino (AVR), ESP32, ESP8266, STM32, SAMD or Raspberry Pi Pico
+- An EByte LoRa E220 module
+- Arduino IDE 2.x, or PlatformIO
 
-## Installation Methods
+## PlatformIO
 
-### Method 1: Arduino Library Manager (Recommended)
-
-1. Open Arduino IDE
-2. Go to **Sketch** → **Include Library** → **Manage Libraries**
-3. Search for `EByte LoRa E220`
-4. Click **Install** on the library by Renzo Mischianti
-5. Click **Install all** when prompted for dependencies
-
-### Method 2: GitHub Download
-
-1. Go to the [GitHub repository](https://github.com/xreef/EByte_LoRa_E220_Series_Library)
-2. Click **Code** → **Download ZIP**
-3. Extract the ZIP file
-4. Copy the folder to your Arduino libraries directory:
-   - **Windows**: `Documents/Arduino/libraries/`
-   - **Mac**: `~/Documents/Arduino/libraries/`
-   - **Linux**: `~/Arduino/libraries/`
-
-### Method 3: Git Clone
-
-```bash
-cd ~/Documents/Arduino/libraries/
-git clone https://github.com/xreef/EByte_LoRa_E220_Series_Library.git
-```
-
-### Method 4: PlatformIO
-
-Add to your `platformio.ini`:
+Add the library to `platformio.ini`:
 
 ```ini
 [env:your_board]
 platform = your_platform
 board = your_board
 framework = arduino
-lib_deps = 
-    xreef/EByte LoRa E220 Series Library@^1.0.8
+lib_deps =
+    Alteriom/Alteriom_EByte_LoRa_E220@^1.1.7
+```
+
+To build against an exact release, name its tag instead:
+
+```ini
+lib_deps =
+    https://github.com/Alteriom/alteriom-ebyte-lora-e220-library.git#v1.1.5
+```
+
+> Version 1.1.6 on the PlatformIO registry was published without its source files. Use a later version, or a tag as above.
+
+## Arduino IDE
+
+### Library Manager
+
+1. Open **Tools** → **Manage Libraries**
+2. Search for `Alteriom_EByte_LoRa_E220`
+3. Click **Install**
+
+### From a release
+
+1. Open the [releases](https://github.com/Alteriom/alteriom-ebyte-lora-e220-library/releases) and download the source archive (ZIP) of a version
+2. In the Arduino IDE: **Sketch** → **Include Library** → **Add .ZIP Library**
+
+### With git
+
+```bash
+cd ~/Documents/Arduino/libraries/
+git clone https://github.com/Alteriom/alteriom-ebyte-lora-e220-library.git Alteriom_EByte_LoRa_E220
+```
+
+## npm
+
+The same files are published to npm for tooling that fetches Arduino libraries that way:
+
+```bash
+npm install alteriom-ebyte-lora-e220
 ```
 
 ## Verification
 
-1. Restart Arduino IDE
-2. Go to **File** → **Examples** → **EByte LoRa E220 Series Library**
-3. Open `01_getConfiguration`
-4. Verify the library compiles without errors
+1. Restart the Arduino IDE
+2. Open **File** → **Examples** → **Alteriom_EByte_LoRa_E220** → `01_getConfiguration`
+3. Compile it for your board
+
+In a sketch, include the library with:
+
+```cpp
+#include "Alteriom_EByte_LoRa_E220.h"
+```
 
 ## Next Steps
 
@@ -61,10 +76,6 @@ lib_deps =
 
 ## Troubleshooting
 
-If installation fails:
-
-1. **Library not found**: Check the Arduino libraries folder path
-2. **Compilation errors**: Ensure you have the latest Arduino IDE
-3. **Permission issues**: Run Arduino IDE as administrator (Windows) or use `sudo` (Linux)
-
-For more help, see the [Troubleshooting Guide](troubleshooting.md).
+1. **Library not found**: check the Arduino libraries folder (`Documents/Arduino/libraries/` on Windows and macOS, `~/Arduino/libraries/` on Linux)
+2. **`LoRa_E220.h: No such file` with PlatformIO and version 1.1.6**: that registry version has no source files, see the note above
+3. **Two E220 libraries installed**: this fork and the original `EByte LoRa E220 library` define the same class; keep one

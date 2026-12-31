@@ -10,8 +10,8 @@ One job: for each registry or record that does not show the version yet, the ste
 Do NOT load: the other pipelines, other runs' output.
 
 ## Process
-1. A registry the workflow missed: the command a person runs (a re-run of the failed job, a dispatch of `platformio-publish.yml`, a manual publish from `docs/PLATFORMIO_PUBLISHING_GUIDE.md`), or a fix on `main` first if the workflow is broken. Never the same version twice on a registry that already has it.
-2. Arduino Library Manager: if `arduino-submission.yml` opened its issue, the pull request to `arduino/library-registry` a person opens ([release.md](../../../_shared/release.md)); if the library is listed, check that the indexer took the tag.
+1. A registry the workflow missed: the step a person takes ([docs/releasing.md](../../../../../docs/releasing.md) "When a release run fails": "Re-run failed jobs", or a run of `release.yml` or `platformio-publish.yml` by hand from the tag), or the next patch number if the fault is in the code or a workflow of that tag. Never the same version twice on a registry that already has it.
+2. Arduino Library Manager: the library is listed, so check that the indexer took the tag; if it did not, the pull request to `arduino/library-registry` a person opens to correct the repository's address (`docs/ARDUINO_LIBRARY_SUBMISSION.md`).
 3. The site and `README.md`: if they name a version or an install line that changed, prepare the docs pull request here ([documents.md](../../../_shared/documents.md)).
 4. Close the run: the draft releases or stale tags it left, said to the person, not deleted by the agent.
 

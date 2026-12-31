@@ -67,7 +67,7 @@ Our GitHub Wiki provides community-driven content that supplements the main docu
 Add to your `platformio.ini`:
 ```ini
 lib_deps = 
-    Alteriom/Alteriom_EByte_LoRa_E220@^1.0.0
+    Alteriom/Alteriom_EByte_LoRa_E220@^1.1.7
 ```
 
 ### Manual Installation

@@ -31,8 +31,12 @@ Please use the GitHub issue tracker to report bugs. Include:
 
 1. Ensure all tests pass
 2. Update the README.md with details of changes if needed
-3. Update the CHANGELOG.md following [Keep a Changelog](https://keepachangelog.com/) format
+3. Add an entry under `## [Unreleased]` in CHANGELOG.md, following the [Keep a Changelog](https://keepachangelog.com/) format
 4. The PR will be merged once you have the sign-off of at least one maintainer
+
+## Releasing
+
+A maintainer releases a version by pushing a tag; the steps, the credentials and what to do when a release run fails are in [docs/releasing.md](docs/releasing.md). The **Release check** job of every pull request runs `scripts/validate-library.sh`, which fails when the version files disagree, the changelog lacks the version, or a registry package would be incomplete.
 
 ## Code of Conduct
 

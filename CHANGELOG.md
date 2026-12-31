@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.7] - 2026-12-31
+
 ### Added
 - Phase 3 documentation consolidation enhancements
 
@@ -20,6 +22,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Tests
 - The fake module of the native tests answers write commands, at once or after a delay, and ten cases cover the fixes above (28 in all).
+
+### Packaging and release
+- **The PlatformIO package lists its files.** `library.json` has an `export.include` list (sources, wrapper headers, `includes/`, examples, manifests, README, license, changelog), so the package no longer depends on where it is built and no longer carries the repository's workflows and scripts. Version 1.1.6 on the PlatformIO registry was published without its source files; this is the first complete package there.
+- **The npm package** gains `EByte_LoRa_E220.h` and `CHANGELOG.md` and no longer carries the documentation site.
+- **One release pipeline.** A tag now starts a single workflow that checks the tag, the tests, the package contents and the registry credentials before it creates anything, then publishes to GitHub, npm, the PlatformIO registry and GitHub Packages, skipping a registry that already has the version. `scripts/validate-library.sh` is that check and runs on every pull request. See `docs/releasing.md`.
+- The changelog at the root is the only one; the copy under `docs/` is made when the site is built.
 
 ## [1.1.6] - 2025-09-29
 

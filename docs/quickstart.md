@@ -19,12 +19,12 @@ Add to your `platformio.ini`:
 
 ```ini
 lib_deps = 
-    Alteriom/Alteriom_EByte_LoRa_E220@^1.1.6
+    Alteriom/Alteriom_EByte_LoRa_E220@^1.1.7
 ```
 
 #### **Manual Download**
 
-1. Download from [GitHub Releases](https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/releases)
+1. Download from [GitHub Releases](https://github.com/Alteriom/alteriom-ebyte-lora-e220-library/releases)
 2. Extract to your Arduino libraries folder
 3. Restart Arduino IDE
 
@@ -161,7 +161,7 @@ Now that you have basic communication working:
 
 - 📚 Check the [FAQ](faq.md)
 - 🔍 Browse [troubleshooting guide](troubleshooting.md)
-- 💬 [Ask questions on GitHub](https://github.com/Alteriom/EByte_LoRa_E220_Series_Library/issues)
+- 💬 [Ask questions on GitHub](https://github.com/Alteriom/alteriom-ebyte-lora-e220-library/issues)
 - 📧 [Contact us](mailto:contact@alteriom.com)
 
 ---

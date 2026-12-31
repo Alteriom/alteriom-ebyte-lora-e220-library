@@ -1,6 +1,6 @@
 ---
-verified_at: 2026-10-15
-verified_commit: b97a85eaa226bdf703382477db5769737fb0f14f
+verified_at: 2026-12-31
+verified_commit: 994172aa78cfba21c1d286ae007e0ae7acb0605a
 ---
 
 # Documents — what a person reads here, and who owns its facts
@@ -29,13 +29,13 @@ The agent-facing files are `AGENTS.md` (the entry), this folder and `.github/cop
 | [README.md](../../../README.md) | what the library is, installing, the quick start, platforms | `library.properties`, `LoRa_E220.h` |
 | [CHANGELOG.md](../../../CHANGELOG.md) | what each version changed | the tags and releases ([release.md](release.md)) |
 | [CONTRIBUTING.md](../../../CONTRIBUTING.md) | how to send a change | `.github/workflows/build-test.yml` |
-| [docs/ARDUINO_LIBRARY_SUBMISSION.md](../../../docs/ARDUINO_LIBRARY_SUBMISSION.md) | listing the library in Arduino Library Manager | `.github/workflows/arduino-submission.yml` |
-| [docs/PLATFORMIO_PUBLISHING_GUIDE.md](../../../docs/PLATFORMIO_PUBLISHING_GUIDE.md) | publishing to the PlatformIO registry, by workflow or by hand | `.github/workflows/platformio-publish.yml` |
+| [docs/releasing.md](../../../docs/releasing.md) | releasing a version: the credentials, the steps, the release check, a failed run | `.github/workflows/release.yml`, `.github/workflows/platformio-publish.yml`, `.github/workflows/release-credentials.yml`, `scripts/validate-library.sh` |
+| [docs/ARDUINO_LIBRARY_SUBMISSION.md](../../../docs/ARDUINO_LIBRARY_SUBMISSION.md) | where the library stands in Arduino Library Manager | `repositories.txt` of `arduino/library-registry`; `.github/workflows/arduino-submission.yml` |
 | [docs/original-documentation.md](../../../docs/original-documentation.md) | the upstream author's documentation of the E220 and this library, kept as written | `LoRa_E220.h` for anything this fork changed |
 
 ## Known drift
 
 - **`SECURITY.md`** is a template from another project: it names a different package, a placeholder reporting address and a 1.0.x line. Not pinned until a person rewrites it.
-- **Duplicates**: `docs/CHANGELOG.md` and `docs/CONTRIBUTING.md` are copies the site shows; the root files are the owners, and `docs/CHANGELOG.md` already lacks the root's "Unreleased" section.
+- **Duplicates**: `docs/CONTRIBUTING.md` is a longer copy the site shows; the root file is the owner. The changelog has no copy any more: `CHANGELOG.md` at the root is the only one, and `documentation.yml` and `update-wiki.yml` copy it into the site and the wiki when they build.
 - **`.github/copilot-instructions.md`** said version 1.0.8 and "use library manager"; corrected in this change.
-- **Status pages** from the September 2025 setup, superseded by the workflows and [release.md](release.md), not pinned: at the root, ARDUINO_AUTOMATION_SUMMARY, RELEASE_SUMMARY and TRIGGER_RELEASE; under `docs/`, ALL_ISSUES_RESOLVED, CONSTRUCTOR_FIX_PROGRESS, DOCUMENTATION_IMPROVEMENTS, FINAL_PUBLISHING_FIXES, PLATFORMIO_AUTHENTICATION_FIX, PLATFORMIO_SETUP_COMPLETE, QUICK_PLATFORMIO_PUBLISH, YAML_SYNTAX_FIX and DEPLOYMENT_GUIDE (written for v1.0.0); under `.github/`, README-COPILOT, USAGE-EXAMPLE, DOCUMENTATION and RELEASE_TEMPLATE. `.github/mcp-server-config.json` describes tooling no workflow uses, and `.github/copilot-mcp.json` names a server `app.js` this repository does not have.
+- **Status pages** from the September 2025 setup, superseded by the workflows and [release.md](release.md), not pinned: at the root, ARDUINO_AUTOMATION_SUMMARY; under `docs/`, ALL_ISSUES_RESOLVED, CONSTRUCTOR_FIX_PROGRESS, DOCUMENTATION_IMPROVEMENTS and YAML_SYNTAX_FIX; under `.github/`, README-COPILOT, USAGE-EXAMPLE and DOCUMENTATION. The release status pages of that setup (RELEASE_SUMMARY, TRIGGER_RELEASE, DEPLOYMENT_GUIDE, the four PlatformIO publishing pages, RELEASE_TEMPLATE) were removed on 2026-12-31 when `docs/releasing.md` replaced them. `.github/mcp-server-config.json` describes tooling no workflow uses, and `.github/copilot-mcp.json` names a server `app.js` this repository does not have.

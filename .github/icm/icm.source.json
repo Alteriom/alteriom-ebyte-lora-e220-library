@@ -103,19 +103,6 @@
       ]
     },
     {
-      "id": "doc-docs-PLATFORMIO_PUBLISHING_GUIDE.md",
-      "revision": 1,
-      "kind": "fact",
-      "layer": "L3",
-      "state": "accepted",
-      "project_id": "alteriom-ebyte-lora-e220-library",
-      "verified_at": "2026-10-15",
-      "review_after": "2027-01-13",
-      "files": [
-        "docs/PLATFORMIO_PUBLISHING_GUIDE.md"
-      ]
-    },
-    {
       "id": "doc-docs-api-reference.md",
       "revision": 1,
       "kind": "fact",
@@ -295,6 +282,19 @@
       "review_after": "2027-01-13",
       "files": [
         "docs/quickstart.md"
+      ]
+    },
+    {
+      "id": "doc-docs-releasing.md",
+      "revision": 1,
+      "kind": "fact",
+      "layer": "L3",
+      "state": "accepted",
+      "project_id": "alteriom-ebyte-lora-e220-library",
+      "verified_at": "2026-12-31",
+      "review_after": "2027-03-31",
+      "files": [
+        "docs/releasing.md"
       ]
     },
     {
@@ -603,7 +603,7 @@
     },
     {
       "id": "shared-build-and-test.md",
-      "revision": 4,
+      "revision": 5,
       "kind": "fact",
       "layer": "L3",
       "state": "accepted",
@@ -617,99 +617,104 @@
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": ".github/workflows/arduino-submission.yml",
-          "commit": "fce9a062761df3e6366bd65b9ed608fcfdb06686"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": ".github/workflows/build-test.yml",
-          "commit": "fce9a062761df3e6366bd65b9ed608fcfdb06686"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": ".github/workflows/documentation.yml",
-          "commit": "fce9a062761df3e6366bd65b9ed608fcfdb06686"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": ".github/workflows/icm-check.yml",
-          "commit": "fce9a062761df3e6366bd65b9ed608fcfdb06686"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": ".github/workflows/platformio-publish.yml",
-          "commit": "fce9a062761df3e6366bd65b9ed608fcfdb06686"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
+        },
+        {
+          "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
+          "path": ".github/workflows/release-credentials.yml",
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": ".github/workflows/release.yml",
-          "commit": "fce9a062761df3e6366bd65b9ed608fcfdb06686"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": ".github/workflows/test-platformio.yml",
-          "commit": "fce9a062761df3e6366bd65b9ed608fcfdb06686"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": ".github/workflows/update-wiki.yml",
-          "commit": "fce9a062761df3e6366bd65b9ed608fcfdb06686"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": ".github/workflows/wiki-integration.yml",
-          "commit": "fce9a062761df3e6366bd65b9ed608fcfdb06686"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": ".gitignore",
-          "commit": "fce9a062761df3e6366bd65b9ed608fcfdb06686"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "LoRa_E220.cpp",
-          "commit": "fce9a062761df3e6366bd65b9ed608fcfdb06686"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "README.md",
-          "commit": "fce9a062761df3e6366bd65b9ed608fcfdb06686"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "library.json",
-          "commit": "fce9a062761df3e6366bd65b9ed608fcfdb06686"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "platformio.ini",
-          "commit": "fce9a062761df3e6366bd65b9ed608fcfdb06686"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "scripts/validate-library.sh",
-          "commit": "fce9a062761df3e6366bd65b9ed608fcfdb06686"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "test/library_source.cpp",
-          "commit": "fce9a062761df3e6366bd65b9ed608fcfdb06686"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "test/test_lora_e220.cpp",
-          "commit": "fce9a062761df3e6366bd65b9ed608fcfdb06686"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         }
       ]
     },
     {
       "id": "shared-dependencies.md",
-      "revision": 1,
+      "revision": 2,
       "kind": "fact",
       "layer": "L3",
       "state": "accepted",
       "project_id": "alteriom-ebyte-lora-e220-library",
-      "verified_at": "2026-10-15",
-      "review_after": "2027-01-13",
+      "verified_at": "2026-12-31",
+      "review_after": "2027-03-31",
       "files": [
         ".github/icm/_shared/dependencies.md"
       ],
@@ -717,49 +722,54 @@
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": ".github/dependabot.yml",
-          "commit": "6d202404f514ab13e80a302ead766aca96e29afd"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": ".github/workflows/build-test.yml",
-          "commit": "6d202404f514ab13e80a302ead766aca96e29afd"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": ".github/workflows/documentation.yml",
-          "commit": "6d202404f514ab13e80a302ead766aca96e29afd"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": ".github/workflows/icm-check.yml",
-          "commit": "6d202404f514ab13e80a302ead766aca96e29afd"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": ".github/workflows/release.yml",
-          "commit": "6d202404f514ab13e80a302ead766aca96e29afd"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "package.json",
-          "commit": "6d202404f514ab13e80a302ead766aca96e29afd"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "platformio.ini",
-          "commit": "6d202404f514ab13e80a302ead766aca96e29afd"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
+        },
+        {
+          "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
+          "path": "scripts/validate-library.sh",
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         }
       ]
     },
     {
       "id": "shared-documents.md",
-      "revision": 2,
+      "revision": 3,
       "kind": "fact",
       "layer": "L3",
       "state": "accepted",
       "project_id": "alteriom-ebyte-lora-e220-library",
-      "verified_at": "2026-10-15",
-      "review_after": "2027-01-13",
+      "verified_at": "2026-12-31",
+      "review_after": "2027-03-31",
       "files": [
         ".github/icm/_shared/documents.md"
       ],
@@ -767,234 +777,244 @@
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": ".github/copilot-instructions.md",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": ".github/copilot-mcp.json",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": ".github/mcp-server-config.json",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": ".github/workflows/arduino-submission.yml",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": ".github/workflows/build-test.yml",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": ".github/workflows/documentation.yml",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": ".github/workflows/platformio-publish.yml",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
+        },
+        {
+          "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
+          "path": ".github/workflows/release-credentials.yml",
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
+        },
+        {
+          "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
+          "path": ".github/workflows/release.yml",
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": ".github/workflows/update-wiki.yml",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "CHANGELOG.md",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "CONTRIBUTING.md",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "LoRa_E220.cpp",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "LoRa_E220.h",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "README.md",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "SECURITY.md",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "docs/ARDUINO_LIBRARY_SUBMISSION.md",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
-        },
-        {
-          "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
-          "path": "docs/CHANGELOG.md",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "docs/CONTRIBUTING.md",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
-        },
-        {
-          "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
-          "path": "docs/PLATFORMIO_PUBLISHING_GUIDE.md",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "docs/_navbar.md",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "docs/_sidebar.md",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "docs/api-reference.md",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "docs/building.md",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "docs/configuration.md",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "docs/doxygen-api.md",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "docs/examples.md",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "docs/faq.md",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "docs/fixed-mode.md",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "docs/index.html",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "docs/installation.md",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "docs/original-documentation.md",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "docs/platform-arduino.md",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "docs/platform-esp32.md",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "docs/platform-esp8266.md",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "docs/platform-setup.md",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "docs/quickstart.md",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
+        },
+        {
+          "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
+          "path": "docs/releasing.md",
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "docs/transparent-mode.md",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "docs/troubleshooting.md",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "docs/wiring.md",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "docs/wor.md",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "examples/01_getConfiguration/01_getConfiguration.ino",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "includes/statesNaming.h",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "library.json",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "library.properties",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "platformio.ini",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
+        },
+        {
+          "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
+          "path": "scripts/validate-library.sh",
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         }
       ]
     },
     {
       "id": "shared-release.md",
-      "revision": 2,
+      "revision": 3,
       "kind": "fact",
       "layer": "L3",
       "state": "accepted",
       "project_id": "alteriom-ebyte-lora-e220-library",
-      "verified_at": "2026-10-15",
-      "review_after": "2027-01-13",
+      "verified_at": "2026-12-31",
+      "review_after": "2027-03-31",
       "files": [
         ".github/icm/_shared/release.md"
       ],
@@ -1002,67 +1022,112 @@
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": ".github/workflows/arduino-submission.yml",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": ".github/workflows/build-test.yml",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
+        },
+        {
+          "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
+          "path": ".github/workflows/documentation.yml",
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": ".github/workflows/platformio-publish.yml",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
+        },
+        {
+          "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
+          "path": ".github/workflows/release-credentials.yml",
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": ".github/workflows/release.yml",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
+        },
+        {
+          "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
+          "path": ".github/workflows/update-wiki.yml",
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
+        },
+        {
+          "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
+          "path": ".gitignore",
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": ".npmrc",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "CHANGELOG.md",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "LoRa_E220.h",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "README.md",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "docs/ARDUINO_LIBRARY_SUBMISSION.md",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
+        },
+        {
+          "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
+          "path": "docs/home.md",
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
+        },
+        {
+          "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
+          "path": "docs/installation.md",
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
+        },
+        {
+          "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
+          "path": "docs/quickstart.md",
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
+        },
+        {
+          "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
+          "path": "docs/releasing.md",
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "library.json",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "library.properties",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "package.json",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         },
         {
           "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
           "path": "scripts/update-version.sh",
-          "commit": "b97a85eaa226bdf703382477db5769737fb0f14f"
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
+        },
+        {
+          "repo": "Alteriom/alteriom-ebyte-lora-e220-library",
+          "path": "scripts/validate-library.sh",
+          "commit": "994172aa78cfba21c1d286ae007e0ae7acb0605a"
         }
       ]
     }
