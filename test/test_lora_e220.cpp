@@ -4,11 +4,14 @@
  * LoRa_E220.cpp is compiled into the test binary by library_source.cpp, on top
  * of the minimal Arduino core in test/native_shim/. A FakeE220 stands in for
  * the module on the UART: it records every byte the library writes and answers
- * the register-read commands the way the E220 datasheet describes
- * (C1 <address> <length> -> C1 <address> <length> <data...>).
+ * the register commands the way the E220 datasheet describes: a read
+ * (C1 <address> <length>) and a write (C0 <address> <length> <data...>) are
+ * both answered C1 <address> <length> <data...>, at once or after a delay.
  *
  * Run with: pio test -e native
  */
+#include <new>
+
 #include <unity.h>
 
 #include "LoRa_E220.h"
@@ -35,19 +38,39 @@ public:
 	};
 	bool answer = true;            // false: the module stays silent
 	bool truncatedAnswer = false;  // true: only the 3-byte header comes back
+	unsigned long answerDelayMs = 0;  // how long after a command the answer reaches the UART
 
-	void resetCapture() { written.clear(); rx.clear(); }
+	void resetCapture() { written.clear(); rx.clear(); later.clear(); }
 
 protected:
+	// Both commands are answered the way the manual gives them: a read
+	// (C1 <address> <length>) and a write (C0 or C2 <address> <length>
+	// <data...>, which the module also stores) get C1 <address> <length>
+	// <data...> back.
 	void onWrite(const uint8_t *data, size_t size) override {
 		Stream::onWrite(data, size);
-		if (!answer || size != 3 || data[0] != READ_CONFIGURATION) return;
+		if (size < 3) return;
 		uint8_t address = data[1];
 		uint8_t length = data[2];
 		if (address + length > sizeof(registers)) return;
-		uint8_t header[3] = {RETURNED_COMMAND, address, length};
-		feed(header, 3);
-		if (!truncatedAnswer) feed(&registers[address], length);
+		if (data[0] == READ_CONFIGURATION && size == 3) {
+			// nothing to store
+		} else if ((data[0] == WRITE_CFG_PWR_DWN_SAVE || data[0] == WRITE_CFG_PWR_DWN_LOSE) && size == 3u + length) {
+			memcpy(&registers[address], data + 3, length);
+		} else {
+			return;
+		}
+		if (!answer) return;
+		std::vector<uint8_t> reply;
+		reply.push_back(RETURNED_COMMAND);
+		reply.push_back(address);
+		reply.push_back(length);
+		if (!truncatedAnswer) reply.insert(reply.end(), &registers[address], &registers[address] + length);
+		if (answerDelayMs == 0) {
+			feed(reply.data(), reply.size());
+		} else {
+			feedAt(native_shim::clock_ms() + answerDelayMs, reply.data(), reply.size());
+		}
 	}
 };
 
@@ -231,7 +254,9 @@ void test_set_configuration_writes_the_command_and_the_registers() {
 	e220.begin();
 	uart->resetCapture();
 
-	Configuration configuration;
+	// Value-initialised: a plain "Configuration configuration;" leaves the bit
+	// fields of SPED, OPTION and TRANSMISSION_MODE undefined.
+	Configuration configuration = Configuration();
 	configuration.ADDH = 0x00;
 	configuration.ADDL = 0x03;
 	configuration.CHAN = 23;
@@ -246,6 +271,182 @@ void test_set_configuration_writes_the_command_and_the_registers() {
 	TEST_ASSERT_EQUAL_HEX8(0x00, uart->written[3]);
 	TEST_ASSERT_EQUAL_HEX8(0x03, uart->written[4]);
 	TEST_ASSERT_EQUAL_UINT8(23, uart->written[7]);
+	TEST_ASSERT_EQUAL_INT(MODE_0_NORMAL, e220.getMode());
+}
+
+void test_get_configuration_ignores_bytes_received_before_the_request() {
+	LoRa_E220 e220(uart, AUX_PIN, M0_PIN, M1_PIN, UART_BPS_RATE_9600);
+	digitalWrite(AUX_PIN, HIGH);
+	e220.begin();
+
+	// A packet the module received in normal mode, which the sketch has not
+	// read yet. It is not part of the answer to the register read.
+	const uint8_t radioData[] = {'h', 'e', 'l', 'l', 'o'};
+	uart->feed(radioData, sizeof(radioData));
+
+	ResponseStructContainer rc = e220.getConfiguration();
+	TEST_ASSERT_EQUAL_INT(E220_SUCCESS, rc.status.code);
+	Configuration *configuration = (Configuration *)rc.data;
+	TEST_ASSERT_EQUAL_HEX8(0x12, configuration->ADDH);
+	TEST_ASSERT_EQUAL_HEX8(0x34, configuration->ADDL);
+	TEST_ASSERT_EQUAL_UINT8(23, configuration->CHAN);
+	rc.close();
+}
+
+void test_get_module_information_ignores_bytes_received_before_the_request() {
+	LoRa_E220 e220(uart, AUX_PIN, M0_PIN, M1_PIN, UART_BPS_RATE_9600);
+	digitalWrite(AUX_PIN, HIGH);
+	e220.begin();
+
+	const uint8_t radioData[] = {'h', 'e', 'l', 'l', 'o'};
+	uart->feed(radioData, sizeof(radioData));
+
+	ResponseStructContainer rc = e220.getModuleInformation();
+	TEST_ASSERT_EQUAL_INT(E220_SUCCESS, rc.status.code);
+	TEST_ASSERT_EQUAL_HEX8(0x20, ((ModuleInformation *)rc.data)->model);
+	rc.close();
+}
+
+//-----------------------------------------------------------------------------
+// A response that failed
+//-----------------------------------------------------------------------------
+
+// The containers below are built in memory filled with a pattern, so that the
+// tests do not depend on what the stack happened to hold: a member the library
+// never sets keeps the pattern.
+void test_a_new_response_container_holds_nothing_to_free() {
+	alignas(ResponseStructContainer) unsigned char storage[sizeof(ResponseStructContainer)];
+	memset(storage, 0xA5, sizeof(storage));
+	ResponseStructContainer *rc = new (storage) ResponseStructContainer;
+
+	TEST_ASSERT_NULL(rc->data);
+	rc->close();  // nothing was allocated: closing must be harmless
+	TEST_ASSERT_NULL(rc->data);
+}
+
+void test_a_configuration_read_that_failed_early_can_be_closed() {
+	alignas(ResponseStructContainer) unsigned char storage[sizeof(ResponseStructContainer)];
+
+	// Refused before anything is asked: the UART is not at 9600 baud.
+	LoRa_E220 wrongSpeed(uart, AUX_PIN, M0_PIN, M1_PIN, UART_BPS_RATE_19200);
+	digitalWrite(AUX_PIN, HIGH);
+	wrongSpeed.begin();
+	memset(storage, 0xA5, sizeof(storage));
+	ResponseStructContainer *rc = new (storage) ResponseStructContainer(wrongSpeed.getConfiguration());
+	TEST_ASSERT_EQUAL_INT(ERR_E220_WRONG_UART_CONFIG, rc->status.code);
+	TEST_ASSERT_NULL(rc->data);
+	rc->close();
+
+	// No module on the pins: AUX never rises, the mode change times out.
+	LoRa_E220 e220(uart, AUX_PIN, M0_PIN, M1_PIN, UART_BPS_RATE_9600);
+	digitalWrite(AUX_PIN, LOW);
+	e220.begin();
+	memset(storage, 0xA5, sizeof(storage));
+	rc = new (storage) ResponseStructContainer(e220.getConfiguration());
+	TEST_ASSERT_EQUAL_INT(ERR_E220_TIMEOUT, rc->status.code);
+	TEST_ASSERT_NULL(rc->data);
+	rc->close();
+
+	memset(storage, 0xA5, sizeof(storage));
+	rc = new (storage) ResponseStructContainer(e220.getModuleInformation());
+	TEST_ASSERT_EQUAL_INT(ERR_E220_TIMEOUT, rc->status.code);
+	TEST_ASSERT_NULL(rc->data);
+	rc->close();
+}
+
+void test_closing_a_response_twice_frees_it_once() {
+	LoRa_E220 e220(uart, AUX_PIN, M0_PIN, M1_PIN, UART_BPS_RATE_9600);
+	digitalWrite(AUX_PIN, HIGH);
+	e220.begin();
+
+	ResponseStructContainer rc = e220.getConfiguration();
+	TEST_ASSERT_EQUAL_INT(E220_SUCCESS, rc.status.code);
+	TEST_ASSERT_NOT_NULL(rc.data);
+	rc.close();
+	TEST_ASSERT_NULL(rc.data);
+	rc.close();
+}
+
+//-----------------------------------------------------------------------------
+// Writing the module's registers
+//-----------------------------------------------------------------------------
+
+namespace {
+
+Configuration channel_65_at_address_3() {
+	Configuration configuration = Configuration();  // every bit defined
+	configuration.ADDH = 0x00;
+	configuration.ADDL = 0x03;
+	configuration.CHAN = 65;
+	return configuration;
+}
+
+}  // namespace
+
+void test_set_configuration_succeeds_when_the_module_answers_at_once() {
+	LoRa_E220 e220(uart, AUX_PIN, M0_PIN, M1_PIN, UART_BPS_RATE_9600);
+	digitalWrite(AUX_PIN, HIGH);
+	e220.begin();
+	uart->resetCapture();
+
+	ResponseStatus status = e220.setConfiguration(channel_65_at_address_3(), WRITE_CFG_PWR_DWN_SAVE);
+	TEST_ASSERT_EQUAL_INT(E220_SUCCESS, status.code);
+	TEST_ASSERT_EQUAL_UINT8(65, uart->registers[4]);
+	TEST_ASSERT_EQUAL_INT(MODE_0_NORMAL, e220.getMode());
+	TEST_ASSERT_EQUAL_INT(0, e220.available());
+}
+
+void test_set_configuration_succeeds_when_the_module_answers_later() {
+	LoRa_E220 e220(uart, AUX_PIN, M0_PIN, M1_PIN, UART_BPS_RATE_9600);
+	digitalWrite(AUX_PIN, HIGH);
+	e220.begin();
+	uart->resetCapture();
+	uart->answerDelayMs = 60;
+
+	// Bytes left from normal mode must not be taken for the answer either.
+	const uint8_t radioData[] = {'h', 'e', 'l', 'l', 'o'};
+	uart->feed(radioData, sizeof(radioData));
+
+	ResponseStatus status = e220.setConfiguration(channel_65_at_address_3(), WRITE_CFG_PWR_DWN_SAVE);
+	TEST_ASSERT_EQUAL_INT(E220_SUCCESS, status.code);
+	TEST_ASSERT_EQUAL_UINT8(65, uart->registers[4]);
+	TEST_ASSERT_EQUAL_INT(MODE_0_NORMAL, e220.getMode());
+}
+
+void test_set_configuration_succeeds_without_an_aux_pin() {
+	LoRa_E220 e220(uart, UART_BPS_RATE_9600);
+	e220.begin();
+	uart->resetCapture();
+	uart->answerDelayMs = 60;
+
+	unsigned long before = native_shim::clock_ms();
+	ResponseStatus status = e220.setConfiguration(channel_65_at_address_3(), WRITE_CFG_PWR_DWN_SAVE);
+	TEST_ASSERT_EQUAL_INT(E220_SUCCESS, status.code);
+	TEST_ASSERT_EQUAL_UINT8(65, uart->registers[4]);
+	// Without AUX the library can only wait; it must not wait for seconds.
+	TEST_ASSERT_LESS_THAN_UINT32(1000, (uint32_t)(native_shim::clock_ms() - before));
+}
+
+void test_set_configuration_reports_a_silent_module() {
+	LoRa_E220 e220(uart, AUX_PIN, M0_PIN, M1_PIN, UART_BPS_RATE_9600);
+	digitalWrite(AUX_PIN, HIGH);
+	e220.begin();
+	uart->answer = false;
+
+	ResponseStatus status = e220.setConfiguration(channel_65_at_address_3(), WRITE_CFG_PWR_DWN_SAVE);
+	TEST_ASSERT_EQUAL_INT(ERR_E220_NO_RESPONSE_FROM_DEVICE, status.code);
+	TEST_ASSERT_EQUAL_INT(MODE_0_NORMAL, e220.getMode());
+}
+
+void test_set_configuration_reports_a_short_answer() {
+	LoRa_E220 e220(uart, AUX_PIN, M0_PIN, M1_PIN, UART_BPS_RATE_9600);
+	digitalWrite(AUX_PIN, HIGH);
+	e220.begin();
+	uart->answerDelayMs = 60;
+	uart->truncatedAnswer = true;
+
+	ResponseStatus status = e220.setConfiguration(channel_65_at_address_3(), WRITE_CFG_PWR_DWN_SAVE);
+	TEST_ASSERT_EQUAL_INT(ERR_E220_DATA_SIZE_NOT_MATCH, status.code);
 	TEST_ASSERT_EQUAL_INT(MODE_0_NORMAL, e220.getMode());
 }
 
@@ -353,7 +554,19 @@ int main(int argc, char **argv) {
 	RUN_TEST(test_get_configuration_reports_a_silent_module);
 	RUN_TEST(test_get_configuration_reports_a_short_answer);
 	RUN_TEST(test_get_module_information_reads_the_product_registers);
+	RUN_TEST(test_get_configuration_ignores_bytes_received_before_the_request);
+	RUN_TEST(test_get_module_information_ignores_bytes_received_before_the_request);
+
+	RUN_TEST(test_a_new_response_container_holds_nothing_to_free);
+	RUN_TEST(test_a_configuration_read_that_failed_early_can_be_closed);
+	RUN_TEST(test_closing_a_response_twice_frees_it_once);
+
 	RUN_TEST(test_set_configuration_writes_the_command_and_the_registers);
+	RUN_TEST(test_set_configuration_succeeds_when_the_module_answers_at_once);
+	RUN_TEST(test_set_configuration_succeeds_when_the_module_answers_later);
+	RUN_TEST(test_set_configuration_succeeds_without_an_aux_pin);
+	RUN_TEST(test_set_configuration_reports_a_silent_module);
+	RUN_TEST(test_set_configuration_reports_a_short_answer);
 
 	RUN_TEST(test_send_message_writes_the_text);
 	RUN_TEST(test_send_fixed_message_prefixes_address_and_channel);
