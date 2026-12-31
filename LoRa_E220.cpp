@@ -628,6 +628,10 @@ ResponseStructContainer LoRa_E220::getConfiguration(){
 	rc.status.code = this->setMode(MODE_3_PROGRAM);
 	if (rc.status.code!=E220_SUCCESS) return rc;
 
+	// What the buffer holds arrived before the request (a packet received in
+	// the previous mode, noise from a mode change): it is not the answer.
+	this->cleanUARTBuffer();
+
 	this->writeProgramCommand(READ_CONFIGURATION, REG_ADDRESS_CFG, PL_CONFIGURATION);
 
 	rc.data = malloc(sizeof(Configuration));
@@ -680,7 +684,18 @@ ResponseStatus LoRa_E220::setConfiguration(Configuration configuration, PROGRAM_
 	configuration.STARTING_ADDRESS = REG_ADDRESS_CFG;
 	configuration.LENGHT = PL_CONFIGURATION;
 
-	rc.code = this->sendStruct((uint8_t *)&configuration, sizeof(Configuration));
+	// The command is not sent with sendStruct(): that waits and then empties
+	// the receive buffer, and the module's answer to the command would be
+	// emptied with it. The buffer is emptied before the command instead, so
+	// that what is read afterwards is the answer and nothing else.
+	this->cleanUARTBuffer();
+
+	uint8_t len = this->serialDef.stream->write((uint8_t *)&configuration, sizeof(Configuration));
+	if (len != sizeof(Configuration)) {
+		rc.code = (len == 0) ? ERR_E220_NO_RESPONSE_FROM_DEVICE : ERR_E220_DATA_SIZE_NOT_MATCH;
+	} else {
+		rc.code = this->waitCompleteResponse(5000);
+	}
 	if (rc.code!=E220_SUCCESS) {
 		this->setMode(prevMode);
 		return rc;
@@ -692,6 +707,12 @@ ResponseStatus LoRa_E220::setConfiguration(Configuration configuration, PROGRAM_
 		 this->printParameters((Configuration *)&configuration);
 	#endif
 
+	// An answer that is missing or cut short is reported as such: the header
+	// check below would read the bytes that were sent.
+	if (rc.code!=E220_SUCCESS) {
+		this->setMode(prevMode);
+		return rc;
+	}
 
 	rc.code = this->setMode(prevMode);
 	if (rc.code!=E220_SUCCESS) return rc;
@@ -716,6 +737,10 @@ ResponseStructContainer LoRa_E220::getModuleInformation(){
 
 	rc.status.code = this->setMode(MODE_3_PROGRAM);
 	if (rc.status.code!=E220_SUCCESS) return rc;
+
+	// What the buffer holds arrived before the request (a packet received in
+	// the previous mode, noise from a mode change): it is not the answer.
+	this->cleanUARTBuffer();
 
 	this->writeProgramCommand(READ_CONFIGURATION, REG_ADDRESS_PID, PL_PID);
 

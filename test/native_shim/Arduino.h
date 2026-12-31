@@ -5,7 +5,8 @@
  * that the library's own source compiles and runs on the host:
  *   - String (backed by std::string)
  *   - Stream / HardwareSerial (an in-memory UART: bytes the library writes are
- *     captured, bytes queued with feed() are what it reads)
+ *     captured, bytes queued with feed() are what it reads, and feedAt()
+ *     queues bytes that arrive later on the simulated clock)
  *   - pinMode / digitalWrite / digitalRead (pin levels recorded per pin)
  *   - millis / delay on a simulated clock: every millis() call advances it by
  *     1 ms, so the library's busy-wait loops (managedDelay) terminate.
@@ -111,9 +112,10 @@ public:
 	void setTimeout(unsigned long timeout) { this->timeout = timeout; }
 	unsigned long getTimeout() const { return this->timeout; }
 
-	int available() { return (int)rx.size(); }
-	int peek() { return rx.empty() ? -1 : rx.front(); }
+	int available() { deliverDue(); return (int)rx.size(); }
+	int peek() { deliverDue(); return rx.empty() ? -1 : rx.front(); }
 	int read() {
+		deliverDue();
 		if (rx.empty()) return -1;
 		uint8_t b = rx.front();
 		rx.pop_front();
@@ -127,11 +129,17 @@ public:
 
 	// Arduino's readBytes waits up to the timeout for each byte; the bytes a
 	// test queued are all there already, so an empty queue is a timeout.
+	// Like the Arduino core's timedRead(): each byte is waited for up to the
+	// stream timeout, so an answer that arrives late (feedAt) is still read.
 	size_t readBytes(char *buffer, size_t length) {
 		size_t count = 0;
 		while (count < length) {
-			int c = read();
-			if (c < 0) { delay(this->timeout); break; }
+			unsigned long start = native_shim::clock_ms();
+			int c;
+			while ((c = read()) < 0 && native_shim::clock_ms() - start < this->timeout) {
+				native_shim::clock_ms()++;
+			}
+			if (c < 0) break;
 			buffer[count++] = (char)c;
 		}
 		return count;
@@ -153,13 +161,36 @@ public:
 
 	// Test side: queue bytes for the library to read, and inspect what it wrote.
 	void feed(const uint8_t *data, size_t size) { rx.insert(rx.end(), data, data + size); }
+	// The same, for bytes that reach the UART only once the simulated clock
+	// has passed atMs: an answer the device takes some time to give.
+	void feedAt(unsigned long atMs, const uint8_t *data, size_t size) {
+		Pending pending;
+		pending.atMs = atMs;
+		pending.bytes.assign(data, data + size);
+		later.push_back(pending);
+	}
 	std::vector<uint8_t> written;
 
 protected:
 	// Called for every write; a fake device overrides it to answer commands.
 	virtual void onWrite(const uint8_t *data, size_t size) { written.insert(written.end(), data, data + size); }
 
+	struct Pending {
+		unsigned long atMs;
+		std::vector<uint8_t> bytes;
+	};
+	void deliverDue() {
+		for (size_t i = 0; i < later.size();) {
+			if (native_shim::clock_ms() >= later[i].atMs) {
+				rx.insert(rx.end(), later[i].bytes.begin(), later[i].bytes.end());
+				later.erase(later.begin() + i);
+			} else {
+				i++;
+			}
+		}
+	}
 	std::deque<uint8_t> rx;
+	std::vector<Pending> later;
 	unsigned long timeout = 1000;
 };
 

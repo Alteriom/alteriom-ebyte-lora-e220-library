@@ -10,6 +10,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Phase 3 documentation consolidation enhancements
 
+### Fixed
+- **`ResponseStructContainer::close()` after a failed read no longer frees memory that was never allocated.**
+  `getConfiguration()` and `getModuleInformation()` return before they allocate when the UART is not at 9600 baud or the mode change times out (no module, AUX held low), and `data` was left undefined. `data` now starts as `NULL`, `close()` sets it back to `NULL`, and `rssi` starts at 0 in both containers, so `close()` is safe on every path and twice.
+- **`getConfiguration()` and `getModuleInformation()` no longer read bytes received earlier as the module's answer.**
+  A packet still in the receive buffer when the read started was taken for the answer and reported as `ERR_E220_HEAD_NOT_RECOGNIZED`. The buffer is emptied once the module is in configuration mode, before the request is sent.
+- **`setConfiguration()` reports what the module answered.**
+  The answer was emptied from the receive buffer whenever it arrived before the library looked for it: always without an AUX pin (after a wait of five seconds), and with one when the module answered within about 20 ms. A missing or shortened answer was then judged on the bytes that had been sent: a silent module gave `ERR_E220_HEAD_NOT_RECOGNIZED` and an answer cut after its header gave `E220_SUCCESS`. The buffer is now emptied before the command, the answer is kept, a silent module gives `ERR_E220_NO_RESPONSE_FROM_DEVICE` and a short answer `ERR_E220_DATA_SIZE_NOT_MATCH`, as `getConfiguration()` already did. Without an AUX pin the call no longer waits five seconds.
+
+### Tests
+- The fake module of the native tests answers write commands, at once or after a delay, and ten cases cover the fixes above (28 in all).
+
 ## [1.1.6] - 2025-09-29
 
 ### Added

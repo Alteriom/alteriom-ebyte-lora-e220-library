@@ -1,6 +1,6 @@
 ---
-verified_at: 2026-10-15
-verified_commit: b97a85eaa226bdf703382477db5769737fb0f14f
+verified_at: 2026-12-31
+verified_commit: fce9a062761df3e6366bd65b9ed608fcfdb06686
 ---
 
 # Build, test, and what counts as evidence
@@ -37,5 +37,5 @@ CodeQL runs as GitHub's default setup, weekly, not from a workflow here.
 
 ## Evidence
 
-- **The native test compiles the library itself.** `test/library_source.cpp` includes `LoRa_E220.cpp` on top of the minimal Arduino core in `test/native_shim/` (`platformio.ini`, `env:native`), and `test/test_lora_e220.cpp` drives it against a fake module on the UART. A green `pio test -e native` proves the configuration and register-read logic, not radio behaviour or a platform `#if`.
+- **The native test compiles the library itself.** `test/library_source.cpp` includes `LoRa_E220.cpp` on top of the minimal Arduino core in `test/native_shim/` (`platformio.ini`, `env:native`), and `test/test_lora_e220.cpp` drives it against a fake module on the UART. The fake answers register reads and writes, at once, late (`answerDelayMs`) or not at all, on a simulated clock. A green `pio test -e native` proves the configuration, register-read and register-write logic and what a failed response holds, not radio behaviour, a real module's timing or a platform `#if`.
 - What does prove a change: every sketch it touches compiling for AVR, ESP32 and ESP8266 (more boards if it touches a platform `#if`), `arduino-lint` clean, and for behaviour on the air a run on a module with the serial output and the module variant (E220-400T22D, -900T30D, ...). Say which of these you have; if there is no module run, say so.
