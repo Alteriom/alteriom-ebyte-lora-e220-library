@@ -19,7 +19,7 @@ Add to your `platformio.ini`:
 
 ```ini
 lib_deps = 
-    Alteriom/Alteriom_EByte_LoRa_E220@^1.1.6
+    Alteriom/Alteriom_EByte_LoRa_E220@^1.1.7
 ```
 
 #### **Manual Download**

@@ -16,7 +16,7 @@ platform = your_platform
 board = your_board
 framework = arduino
 lib_deps =
-    Alteriom/Alteriom_EByte_LoRa_E220@^1.1.6
+    Alteriom/Alteriom_EByte_LoRa_E220@^1.1.7
 ```
 
 To build against an exact release, name its tag instead:

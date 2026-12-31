@@ -41,7 +41,7 @@ Tools → Manage Libraries → Search "Alteriom_EByte_LoRa_E220"
 **PlatformIO:**
 
 ```ini
-lib_deps = Alteriom/Alteriom_EByte_LoRa_E220@^1.1.6
+lib_deps = Alteriom/Alteriom_EByte_LoRa_E220@^1.1.7
 ```
 
 ### Basic Wiring

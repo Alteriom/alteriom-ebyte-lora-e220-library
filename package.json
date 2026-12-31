@@ -1,6 +1,6 @@
 {
   "name": "@alteriom/alteriom-ebyte-lora-e220",
-  "version": "1.1.6",
+  "version": "1.1.7",
   "description": "Arduino library for EByte LoRa E220 LLCC68 devices with GitHub Copilot and MCP integration. Supports 5-10km range communication.",
   "keywords": [
     "arduino",
